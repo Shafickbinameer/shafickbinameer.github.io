@@ -769,9 +769,9 @@ pre {
 .tcursor {
   display: inline-block;
   min-width: 0.62em;
-  height: 1.3em;
-  line-height: 1.3em;
-  vertical-align: -0.28em;
+  height: 1.2em; /* the height of the text */
+  line-height: 1.2em;
+  vertical-align: text-bottom; /* lined up with the bottom of the text, whatever is inside */
 }
 
 .caret {
@@ -888,7 +888,7 @@ html:not(.js) .titlebar__hint {
 
   /* A shelf above the window for the pets to stand on */
   .has-pets .term:not(.is-max) {
-    top: calc(var(--edge) + 38px);
+    top: calc(var(--edge) + 48px);
   }
 
   /* Phones: the window fills the screen, so it isn't moved or resized */
@@ -951,8 +951,361 @@ html:not(.js) .titlebar__hint {
   display: block;
   width: 100%;
   height: 100%;
-  image-rendering: pixelated;
+  overflow: visible;
   transform-origin: 50% 100%;
+  /* a soft light rim so the dark fur shows on a dark desktop, and a shadow */
+  filter: drop-shadow(0 0 0.7px rgb(255 255 255 / 0.55)) drop-shadow(0 3px 3px rgb(0 0 0 / 0.35));
+}
+
+:root[data-theme="paper"] .pet__img {
+  filter: drop-shadow(0 3px 3px rgb(0 0 0 / 0.18));
+}
+
+/* Colours and outlines (js/pet-art.js) */
+.pet {
+  --pet-line: #17171b;
+  --fur-o: #f5a548;
+  --stripe: #cf7227;
+  --pink: #f5a0b5;
+  --cyc: 0.6s; /* one stride; pets.js sets it from how fast they're going */
+}
+
+.pet .ln {
+  stroke: var(--pet-line);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.pet .ln-thin {
+  stroke: var(--pet-line);
+  stroke-width: 0.8;
+  stroke-linejoin: round;
+}
+
+.pet .ln-only {
+  fill: none;
+  stroke: var(--pet-line);
+  stroke-width: 1.5;
+}
+
+.pet--panda .w { fill: url(#pet-panda-fw); }
+.pet--panda .k { fill: url(#pet-panda-fk); }
+.pet--panda .far .k { fill: #141418; }
+.pet--cat .o { fill: url(#pet-cat-fo); }
+.pet--cat .c { fill: url(#pet-cat-fc); }
+.pet--cat .far .o { fill: #d4823a; }
+.pet--cat .far .c { fill: #e6c9a0; }
+.pet .s { fill: none; stroke: var(--stripe); stroke-width: 2.2; stroke-linecap: round; }
+.pet .far .s { display: none; }
+.pet .belly { fill: #ffffff; opacity: 0.55; }
+.pet .muzzle { fill: #ffffff; }
+.pet .ear-in { fill: #4a4a54; }
+.pet--cat .ear-in { fill: var(--pink); }
+.pet .pad { fill: #5d5d68; }
+.pet .eye-w { fill: #ffffff; }
+.pet .eye-k { fill: #141417; }
+.pet .eye-shine { fill: #ffffff; }
+.pet .iris { fill: #9ccf4f; }
+.pet .nose { fill: #141417; }
+.pet .nose-shine { fill: #ffffff; opacity: 0.6; }
+.pet--cat .nose { fill: var(--pink); }
+.pet .m-ln { fill: none; stroke: #141417; stroke-width: 0.95; stroke-linecap: round; stroke-linejoin: round; }
+.pet .m-in { fill: #6b2232; stroke: #141417; stroke-width: 0.8; stroke-linejoin: round; }
+.pet .tongue { fill: #f07f98; }
+.pet .whisker { fill: none; stroke: #6b4a2e; stroke-width: 0.6; stroke-linecap: round; opacity: 0.8; }
+.pet .lid-ln { fill: none; stroke-width: 1.4; stroke-linecap: round; }
+.pet--panda .lid-ln { stroke: #f8f6f0; } /* on its black eye patches */
+.pet--cat .lid-ln { stroke: #3d2310; }
+.pet .brow-ln { fill: none; stroke-width: 1.7; stroke-linecap: round; }
+.pet--panda .brow-ln { stroke: #1d1d22; }
+.pet--cat .brow-ln { stroke: #a4561a; }
+.pet .blush { fill: var(--pink); opacity: 0.4; transition: opacity 0.3s ease; }
+.pet[data-blush="1"] .blush { opacity: 0.95; }
+.pet .sweat { fill: #8fd0ff; }
+.pet .ground { fill: #000000; opacity: 0.22; }
+:root[data-theme="paper"] .pet .ground { opacity: 0.12; }
+.pet[data-ground="0"] .ground { display: none; }
+.pet .bam { fill: #79c450; }
+.pet .bam-j { fill: none; stroke: #3e8a2c; stroke-width: 1.2; }
+.pet .leaf { fill: #9ad866; }
+.pet .fish { fill: #8fb3c9; }
+.pet .tail-out { fill: none; stroke: var(--pet-line); stroke-width: 8.4; stroke-linecap: round; }
+.pet .tail-in { fill: none; stroke: var(--fur-o); stroke-width: 5.4; stroke-linecap: round; }
+.pet .tail-ring { fill: none; stroke: var(--stripe); stroke-width: 5.4; stroke-linecap: round; stroke-dasharray: 0 74 26; }
+
+/* Which pose, eyes, brows, mouth and props show (pets.js sets the data- values) */
+.pet .pose,
+.pet .eyes,
+.pet .brow,
+.pet .mouth,
+.pet .prop,
+.pet .sweat {
+  display: none;
+}
+
+.pet[data-pose="stand"] .pose--stand,
+.pet[data-pose="sit"] .pose--sit,
+.pet[data-pose="loaf"] .pose--loaf,
+.pet[data-eyes="open"] .eyes--open,
+.pet[data-eyes="blink"] .eyes--blink,
+.pet[data-eyes="sleep"] .eyes--sleep,
+.pet[data-eyes="happy"] .eyes--happy,
+.pet[data-eyes="wide"] .eyes--wide,
+.pet[data-eyes="dizzy"] .eyes--dizzy,
+.pet[data-eyes="focus"] .eyes--focus,
+.pet[data-brow="normal"] .brow--normal,
+.pet[data-brow="raised"] .brow--raised,
+.pet[data-brow="angry"] .brow--angry,
+.pet[data-brow="worried"] .brow--worried,
+.pet[data-mouth="smile"] .mouth--smile,
+.pet[data-mouth="open"] .mouth--open,
+.pet[data-mouth="flat"] .mouth--flat,
+.pet[data-mouth="tongue"] .mouth--tongue,
+.pet[data-mouth="smirk"] .mouth--smirk,
+.pet[data-prop="bamboo"] .prop--bamboo,
+.pet[data-prop="fish"] .prop--fish,
+.pet[data-prop="paw"] .prop--paw,
+.pet[data-sweat="1"] .sweat {
+  display: inline;
+}
+
+/* Where the head sits in each pose; standing, the face turns a little
+   towards where it's going */
+.pet--panda[data-pose="stand"] .head { transform: translate(74px, 29px); }
+.pet--panda[data-pose="sit"] .head { transform: translate(50px, 27px); }
+.pet--panda[data-pose="loaf"] .head { transform: translate(68px, 54px) rotate(10deg); }
+.pet--cat[data-pose="stand"] .head { transform: translate(62px, 27px); }
+.pet--cat[data-pose="sit"] .head { transform: translate(45px, 25px); }
+.pet--cat[data-pose="loaf"] .head { transform: translate(63px, 51px) rotate(6deg); }
+.pet[data-pose="stand"] .face { transform: translate(2.5px, 0.5px); }
+
+/* The pupils look towards the pointer */
+.pet .pupil {
+  transform: translate(var(--lx, 0px), var(--ly, 0px));
+}
+
+/* --- How they move --------------------------------------------------------
+   Every moving part turns round a point given in the drawing's own units.
+   --o is where each leg is in a walk, --r in a gallop (parts of a stride);
+   --ph only shifts them all, for still pictures of a stride. */
+.pet .leg,
+.pet .shin,
+.pet .bodybob,
+.pet .headbob,
+.pet .tail,
+.pet .tail-base,
+.pet .tail-tip,
+.pet .ear {
+  transform-box: view-box;
+}
+
+.pet .leg--nb { --o: 0; --r: 0.5; }
+.pet .leg--nf { --o: 0.25; --r: 0; }
+.pet .leg--fb { --o: 0.5; --r: 0.58; }
+.pet .leg--ff { --o: 0.75; --r: 0.08; }
+
+/* Walk: one leg after another; the knee folds as the paw comes forward */
+.pet[data-gait="walk"] .leg,
+.pet[data-gait="walk"] .shin {
+  animation: pet-thigh-walk var(--cyc) infinite;
+  animation-delay: calc(var(--cyc) * var(--o) * -1 + var(--ph, 0s));
+}
+
+.pet[data-gait="walk"] .shin { animation-name: pet-shin-walk; }
+
+/* Run: front paws together, then back paws (a gallop) */
+.pet[data-gait="run"] .leg,
+.pet[data-gait="run"] .shin,
+.pet[data-gait="flail"] .leg,
+.pet[data-gait="flail"] .shin {
+  animation: pet-thigh-run var(--cyc) infinite;
+  animation-delay: calc(var(--cyc) * var(--r) * -1 + var(--ph, 0s));
+}
+
+.pet[data-gait="run"] .shin,
+.pet[data-gait="flail"] .shin { animation-name: pet-shin-run; }
+.pet[data-gait="flail"] .leg,
+.pet[data-gait="flail"] .shin { animation-duration: 0.2s; }
+
+/* In the air: front paws reach, back paws push off */
+.pet[data-gait="leap"] .leg--nf,
+.pet[data-gait="leap"] .leg--ff { transform: rotate(-48deg); }
+.pet[data-gait="leap"] .leg--nf .shin,
+.pet[data-gait="leap"] .leg--ff .shin { transform: rotate(-12deg); }
+.pet[data-gait="leap"] .leg--nb,
+.pet[data-gait="leap"] .leg--fb { transform: rotate(46deg); }
+.pet[data-gait="leap"] .leg--nb .shin,
+.pet[data-gait="leap"] .leg--fb .shin { transform: rotate(18deg); }
+
+/* Held up: paws dangle and swing */
+.pet[data-gait="dangle"] .leg { animation: pet-dangle 1s ease-in-out infinite; }
+.pet[data-gait="dangle"] .shin { transform: rotate(14deg); }
+.pet[data-gait="dangle"] .leg--nf,
+.pet[data-gait="dangle"] .leg--fb { animation-delay: -0.5s; }
+
+/* The body bobs with each step and the head follows a beat later; Bao
+   waddles, and running they stretch out and bunch up */
+.pet[data-gait="walk"] .bodybob { animation: pet-bob-walk calc(var(--cyc) / 2) ease-in-out infinite; animation-delay: var(--ph, 0s); }
+.pet--panda[data-gait="walk"] .bodybob { animation: pet-waddle var(--cyc) ease-in-out infinite; animation-delay: var(--ph, 0s); }
+.pet[data-gait="walk"] .headbob { animation: pet-head-walk calc(var(--cyc) / 2) ease-in-out infinite; animation-delay: calc(var(--cyc) * -0.42 + var(--ph, 0s)); }
+.pet[data-gait="run"] .bodybob { animation: pet-bob-run var(--cyc) ease-in-out infinite; animation-delay: var(--ph, 0s); }
+.pet[data-gait="run"] .headbob { animation: pet-head-run var(--cyc) ease-in-out infinite; animation-delay: calc(var(--cyc) * -0.88 + var(--ph, 0s)); }
+
+/* Standing still they breathe; sitting, the head tilts now and then */
+.pet[data-gait=""]:not([data-pose="loaf"]) .bodybob { animation: pet-breathe 3.2s ease-in-out infinite; }
+.pet[data-gait=""][data-pose="stand"] .headbob { animation: pet-head-breathe 3.2s ease-in-out infinite; }
+.pet[data-gait=""][data-pose="sit"] .headbob { animation: pet-head-tilt 6s ease-in-out infinite; }
+.pet[data-eyes="happy"][data-pose="sit"] .headbob { animation: pet-head-happy 0.9s ease-in-out infinite; }
+
+/* Mochi's tail: the tip follows the base, and streams out behind at a run */
+.pet--cat .tail-base { animation: pet-tail-base 3s ease-in-out infinite; }
+.pet--cat .tail-tip { animation: pet-tail-tip 3s ease-in-out -0.5s infinite; }
+.pet--cat[data-gait="walk"] .tail-base { animation-duration: 1.6s; }
+.pet--cat[data-gait="walk"] .tail-tip { animation-duration: 1.6s; animation-delay: -0.3s; }
+.pet--cat[data-gait="run"] .tail-base { animation: pet-tail-stream 0.4s ease-in-out infinite; }
+.pet--cat[data-gait="run"] .tail-tip { animation: pet-tail-flick 0.4s ease-in-out -0.1s infinite; }
+.pet--cat[data-brow="angry"] .tail-tip { animation-duration: 0.5s; } /* twitching, about to pounce */
+.pet .tail--simple { animation: pet-tail 2.6s ease-in-out infinite; }
+.pet[data-pose="loaf"] .tail--simple { animation-duration: 5s; }
+
+/* Bao's stubby tail wiggles when it's happy */
+.pet--panda .tail { animation: none; }
+.pet--panda[data-eyes="happy"] .tail { animation: pet-wiggle 0.3s ease-in-out infinite; }
+
+/* Ears: Mochi's twitch now and then; Bao's wiggle when it's happy; both
+   go back when frightened */
+.pet .ear--l { --side: -1; }
+.pet .ear--r { --side: 1; }
+.pet--cat .ear--l { animation: pet-ear-twitch 6.5s ease-in-out infinite; }
+.pet--cat .ear--r { animation: pet-ear-twitch 8.3s ease-in-out -3s infinite; }
+.pet[data-eyes="happy"] .ear { animation: pet-ear-wiggle 0.45s ease-in-out infinite; }
+.pet[data-brow="worried"] .ear { animation: none; transform: rotate(calc(var(--side) * 22deg)); }
+.pet[data-eyes="sleep"] .ear { animation: none; transform: rotate(calc(var(--side) * 8deg)); }
+
+@keyframes pet-thigh-walk {
+  0% { transform: rotate(-20deg); animation-timing-function: linear; }
+  55% { transform: rotate(18deg); animation-timing-function: ease-in-out; }
+  100% { transform: rotate(-20deg); }
+}
+
+@keyframes pet-shin-walk {
+  0%, 52% { transform: rotate(0deg); }
+  72% { transform: rotate(50deg); }
+  92% { transform: rotate(6deg); }
+  100% { transform: rotate(0deg); }
+}
+
+@keyframes pet-thigh-run {
+  0% { transform: rotate(-40deg); animation-timing-function: linear; }
+  45% { transform: rotate(36deg); animation-timing-function: ease-in-out; }
+  100% { transform: rotate(-40deg); }
+}
+
+@keyframes pet-shin-run {
+  0%, 40% { transform: rotate(0deg); }
+  62% { transform: rotate(70deg); }
+  86% { transform: rotate(10deg); }
+  100% { transform: rotate(0deg); }
+}
+
+@keyframes pet-dangle {
+  0%, 100% { transform: rotate(12deg); }
+  50% { transform: rotate(-12deg); }
+}
+
+@keyframes pet-bob-walk {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-1.2px); }
+}
+
+@keyframes pet-waddle {
+  0% { transform: translateY(0) rotate(-1.6deg); }
+  25% { transform: translateY(-1.3px) rotate(0deg); }
+  50% { transform: translateY(0) rotate(1.6deg); }
+  75% { transform: translateY(-1.3px) rotate(0deg); }
+  100% { transform: translateY(0) rotate(-1.6deg); }
+}
+
+@keyframes pet-head-walk {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-1.5px) rotate(-1.5deg); }
+}
+
+@keyframes pet-bob-run {
+  0% { transform: translate(0, 0) rotate(2deg) scaleX(0.95); }
+  30% { transform: translate(0, -3.5px) rotate(-3deg) scaleX(1.06); }
+  60% { transform: translate(0, -1px) rotate(0deg) scaleX(1); }
+  100% { transform: translate(0, 0) rotate(2deg) scaleX(0.95); }
+}
+
+@keyframes pet-head-run {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  30% { transform: translate(1px, -2.5px) rotate(3deg); }
+  60% { transform: translate(0, 1px) rotate(-1deg); }
+}
+
+@keyframes pet-breathe {
+  0%, 100% { transform: scale(1, 1); }
+  50% { transform: scale(1.012, 1.03); }
+}
+
+@keyframes pet-head-breathe {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-0.8px); }
+}
+
+@keyframes pet-head-tilt {
+  0%, 30%, 100% { transform: rotate(0deg); }
+  40%, 55% { transform: rotate(-7deg); }
+  70%, 85% { transform: rotate(5deg); }
+}
+
+@keyframes pet-head-happy {
+  0%, 100% { transform: rotate(-6deg); }
+  50% { transform: rotate(6deg); }
+}
+
+@keyframes pet-tail-base {
+  0%, 100% { transform: rotate(-6deg); }
+  50% { transform: rotate(8deg); }
+}
+
+@keyframes pet-tail-tip {
+  0%, 100% { transform: rotate(-20deg); }
+  50% { transform: rotate(18deg); }
+}
+
+@keyframes pet-tail-stream {
+  0%, 100% { transform: rotate(-52deg); }
+  50% { transform: rotate(-42deg); }
+}
+
+@keyframes pet-tail-flick {
+  0%, 100% { transform: rotate(-26deg); }
+  50% { transform: rotate(4deg); }
+}
+
+@keyframes pet-tail {
+  0%, 100% { transform: rotate(-7deg); }
+  50% { transform: rotate(7deg); }
+}
+
+@keyframes pet-wiggle {
+  0%, 100% { transform: rotate(-18deg); }
+  50% { transform: rotate(18deg); }
+}
+
+@keyframes pet-ear-twitch {
+  0%, 88%, 100% { transform: rotate(0deg); }
+  91% { transform: rotate(calc(var(--side) * 16deg)); }
+  94% { transform: rotate(calc(var(--side) * -4deg)); }
+  97% { transform: rotate(calc(var(--side) * 8deg)); }
+}
+
+@keyframes pet-ear-wiggle {
+  0%, 100% { transform: rotate(calc(var(--side) * -6deg)); }
+  50% { transform: rotate(calc(var(--side) * 10deg)); }
 }
 
 .is-holding-pet,
@@ -1092,6 +1445,11 @@ html:not(.js) .titlebar__hint {
 
   .pet.is-sleeping .pet__zzz {
     animation: none;
+  }
+
+  /* the pets still get about, but their legs, tails and ears keep still */
+  .pet .pet__img * {
+    animation: none !important;
   }
 
   .term,

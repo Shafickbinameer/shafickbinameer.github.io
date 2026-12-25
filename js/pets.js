@@ -12,11 +12,14 @@
  *                of the window to get back up. Tumbles when thrown and sits
  *                there dizzy. Eats bamboo, does rolls, falls off edges.
  *                Sometimes chases Mochi, and never catches it.
- *   Mochi (cat)  fast, light, curious. Leaps anywhere and always lands on
- *                its feet. Chases your cursor and the text caret, grooms,
- *                gets the zoomies, pounces on Bao and rides on its back.
+ *   Mochi (cat)  fast, light, curious. Jumps about four times her height,
+ *                and when the window is higher than that she hops up the
+ *                status bar and the lines of text like a ladder. Always
+ *                lands on her feet. Chases your cursor and the text caret,
+ *                grooms, gets the zoomies, pounces on Bao and rides on him.
  *
- * Needs toys.js (idle time and the pointer) loaded first.
+ * Needs toys.js (idle time and the pointer) and pet-art.js (the drawings)
+ * loaded first.
  */
 (() => {
   "use strict";
@@ -25,7 +28,8 @@
   const term = document.getElementById("term");
   const desktop = document.getElementById("desktop");
   const dock = document.querySelector(".dock");
-  if (!T || !term) return;
+  const ART = window.PetArt;
+  if (!T || !term || !ART) return;
 
   const root = document.documentElement;
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -35,8 +39,7 @@
   const rand = (a, b) => a + Math.random() * (b - a);
   const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
   const chance = (p) => Math.random() < p;
-  const css = (name) => getComputedStyle(root).getPropertyValue(name).trim();
-  const scale = () => (narrow.matches ? 2 : 3); // screen pixels per sprite pixel
+  const scale = () => (narrow.matches ? 0.58 : 1); // smaller on phones
 
   function el(tag, cls, parent = document.body) {
     const node = document.createElement(tag);
@@ -51,175 +54,6 @@
   const dockVisible = () => desktop && desktop.classList.contains("show-dock");
 
   /* ========================================================================
-     Sprites
-     ======================================================================== */
-
-  // One letter per pixel. Side views face right and are flipped to face
-  // left. An outline is drawn round each shape so the dark fur shows on a
-  // dark desktop.
-  const COLORS = {
-    K: "#17171a", // black fur
-    W: "#f4f2ec", // white fur
-    w: "#cfcbbf", // white fur in shadow
-    E: "#ffffff", // eye shine
-    P: "#f2a2b6", // pink
-    G: "#72c04c", // bamboo
-    g: "#3e8a2c", // bamboo joint
-    L: "#9ad866", // bamboo leaf
-    O: "#f0a347", // ginger fur
-    o: "#c46f22", // ginger stripes
-    C: "#fbe6c2", // cream fur
-    F: "#8fb3c9", // fish
-    f: "#5d7f96", // fish tail
-  };
-
-  const PANDA_SIDE = [
-    "..............KK......",
-    ".............KKKWWW...",
-    ".............KKWWWWW..",
-    "....WWWWWWKKKWWWKKWW..",
-    "...WWWWWWWKKKKWWKEKWWK",
-    "..WWWWWWWWKKKKWWKKWWWW",
-    ".WWWWWWWWWKKKKWWWWWWw.",
-    ".WWWWWWWWWKKKKKwWWWw..",
-    "..wwwwwwwwKKKKK.......",
-    "..KKKKwwwwKKKK........",
-    "..KKKKKwwwKKKK........",
-  ];
-  const PANDA_LEGS = {
-    stand: ["..KKKK....KKKK........", "..KKKK....KKKK........", "..KKKK....KKKK........"],
-    walkA: ["..KKKK....KKKK........", ".KK..KK..KK..KK.......", ".KK...KK.KK...KK......"],
-    walkB: ["..KKKK....KKKK........", "..KKKK....KKKK........", "...KK......KK........."],
-    run1: ["..KKKK....KKKK........", ".KKK.......KKKK.......", "KK...........KKK......"],
-    run2: ["...KKKK..KKKK.........", "....KKKKKKK...........", ".....KK.KK............"],
-  };
-  const PANDA_FRONT = [
-    "..KK........KK..",
-    ".KKKKWWWWWWKKKK.",
-    ".KKWWWWWWWWWWKK.",
-    ".WWWWWWWWWWWWWW.",
-    ".WWKKWWWWWWKKWW.",
-    ".WKEKKWWWWKKEKW.",
-    ".WKKKWWWWWWKKKW.",
-    ".WWWWWwKKwWWWWW.",
-    "..wWWWWWWWWWWw..",
-    "...KKWWWWWWKK...",
-    "..KKKWWWWWWKKK..",
-    "..KKwWWWWWWwKK..",
-    "...KwwWWWWwwK...",
-    "..KKKwwwwwwKKK..",
-    "..KKK......KKK..",
-  ];
-
-  const CAT_SIDE = [
-    ".O.........O....O.",
-    "O.........OPO..OPO",
-    "o.........OOOOOOOO",
-    ".O........OOOooOOO",
-    ".o........OOKOOKOO",
-    ".OOOoOOOoOCOKOOKOC",
-    "..OOoOOOoOCCCPPCCC",
-    "..OOOOOOOO.CCCCCC.",
-    "..CCCCCCCCC.......",
-  ];
-  const CAT_LEGS = {
-    stand: ["..OO....OO........", "..OO....OO........", "..CC....CC........"],
-    walkA: ["..OO....OO........", ".OO.OO.OO.OO......", "CC..CCCC..CC......"],
-    walkB: ["..OO....OO........", "..OO....OO........", "...CC....CC......."],
-    run1: [".OO......OO.......", "OO.........OO.....", "C............C...."],
-    run2: ["...OO..OO.........", "....OOOO..........", "....CCCC.........."],
-  };
-  const CAT_FRONT = [
-    "...O......O.....",
-    "..OPO....OPO....",
-    "..OOOOOOOOOO....",
-    "..OOOoOOoOOO....",
-    "..OKEOOOOKEO....",
-    "..OKKOOOOKKO....",
-    "..CCCCPPCCCC....",
-    "...CCCCCCCC...O.",
-    "...OOCCCCOO..O..",
-    "..OOOCCCCOOO.O..",
-    "..OoOCCCCOoOO...",
-    "..OOOOOOOOOO....",
-    "..CCC.CC.CCC....",
-  ];
-
-  const grid = (rows, edit) => {
-    const g = rows.map((r) => r.split(""));
-    if (edit) edit(g);
-    return g;
-  };
-  const paint = (...cells) => (g) => cells.forEach(([y, x, c]) => (g[y][x] = c));
-  const both = (...edits) => (g) => edits.forEach((edit) => edit(g));
-
-  // Frames shown side on (the rest face you)
-  const SIDE = new Set(["stand", "standBlink", "walkA", "walkB", "run1", "run2"]);
-
-  const PANDA_FRAMES = (() => {
-    const side = (legs, edit) => grid([...PANDA_SIDE, ...PANDA_LEGS[legs]], edit);
-    const front = (edit) => grid(PANDA_FRONT, edit);
-    const closed = paint([5, 3, "K"], [5, 12, "K"]);
-    const lookUp = paint([4, 3, "E"], [4, 12, "E"], [5, 3, "K"], [5, 12, "K"]);
-    const blush = paint([7, 2, "P"], [7, 13, "P"]);
-    const bamboo = (chew) => (g) => {
-      for (let y = 2; y <= 13; y++) g[y][14] = y === 5 || y === 9 ? "g" : "G";
-      g[2][15] = "L";
-      g[3][15] = "L";
-      g[9][14] = "K"; // paw round the stalk
-      if (chew) {
-        g[8][7] = "K";
-        g[8][8] = "K";
-      }
-    };
-    return {
-      stand: side("stand"),
-      standBlink: side("stand", paint([4, 17, "K"])),
-      walkA: side("walkA"),
-      walkB: side("walkB"),
-      run1: side("run1"),
-      run2: side("run2"),
-      sit: front(),
-      blink: front(closed),
-      sleep: front(closed),
-      happy: front(both(lookUp, blush)),
-      eat1: front(bamboo(false)),
-      eat2: front(bamboo(true)),
-    };
-  })();
-
-  const CAT_FRAMES = (() => {
-    const side = (legs, edit) => grid([...CAT_SIDE, ...CAT_LEGS[legs]], edit);
-    const front = (edit) => grid(CAT_FRONT, edit);
-    // Eyes: a line low down is closed, a line high up is a happy squint
-    const closed = paint([4, 3, "O"], [4, 4, "O"], [4, 9, "O"], [4, 10, "O"]);
-    const squint = paint(
-      [4, 3, "K"], [4, 4, "K"], [4, 9, "K"], [4, 10, "K"],
-      [5, 3, "O"], [5, 4, "O"], [5, 9, "O"], [5, 10, "O"],
-      [6, 2, "P"], [6, 11, "P"]
-    );
-    const paw1 = paint([5, 4, "C"], [6, 4, "C"], [7, 4, "C"], [7, 5, "P"]);
-    const paw2 = paint([6, 4, "C"], [7, 4, "C"], [8, 4, "C"], [7, 6, "P"]);
-    const fish = paint([12, 12, "F"], [12, 13, "F"], [12, 14, "F"], [11, 15, "f"], [12, 15, "f"], [11, 13, "F"]);
-    return {
-      stand: side("stand"),
-      standBlink: side("stand", paint([4, 12, "O"], [4, 15, "O"])),
-      walkA: side("walkA"),
-      walkB: side("walkB"),
-      run1: side("run1"),
-      run2: side("run2"),
-      sit: front(),
-      blink: front(closed),
-      sleep: front(closed),
-      happy: front(squint),
-      groom1: front(both(closed, paw1)),
-      groom2: front(both(closed, paw2)),
-      eat1: front(both(closed, fish)),
-      eat2: front(both(fish, paint([7, 6, "P"]))),
-    };
-  })();
-
-  /* ========================================================================
      Who they are
      ======================================================================== */
 
@@ -227,7 +61,6 @@
     panda: {
       name: "Bao",
       title: "panda",
-      frames: PANDA_FRAMES,
       walk: 40, // px a second
       run: 105,
       climb: 95,
@@ -248,17 +81,16 @@
     cat: {
       name: "Mochi",
       title: "cat",
-      frames: CAT_FRAMES,
       walk: 66,
       run: 230,
-      jump: 2000,
+      jump: 260, // higher than this, she uses the text as a ladder
       gravity: 2000,
       feet: true,
       sleepAfter: 20_000,
       weights: { walk: 20, sit: 12, groom: 16, zoomies: 10, chase: 24, ride: 8, idle: 10 },
       traits: [
         ["speed", "●●●●●  fast. Sprints, gets the zoomies"],
-        ["jump", "●●●●●  high. Leaps anywhere, pounces"],
+        ["jump", "●●●●○  high. Pounces; hops up the lines of text like a ladder"],
         ["weight", "●○○○○  light. Always lands on its feet"],
         ["energy", "sleepy. Naps after 20 seconds, ideally on Bao"],
         ["likes", "your cursor, the text caret, pouncing on Bao"],
@@ -280,18 +112,19 @@
     const sp = SPECIES[kind];
     const node = el("div", `pet pet--${kind}`);
     node.title = `${sp.name} the ${sp.title}. Drag, throw, or click to pat.`;
-    const canvas = el("canvas", "pet__img", node);
+    node.insertAdjacentHTML("afterbegin", ART[kind].svg);
+    const img = node.querySelector(".pet__img");
     const zzz = el("span", "pet__zzz", node);
     zzz.textContent = "z";
     const pet = {
       kind,
       sp,
       node,
-      canvas,
-      ctx: canvas.getContext("2d"),
-      sprites: {},
-      cols: 0, // sprite size in pixels, with the outline
-      rows: 0,
+      img,
+      art: ART[kind],
+      look: {}, // pose, eyes, mouth... as last shown
+      lx: 0, // where the pupils look
+      ly: 0,
       w: 0, // size on screen
       h: 0,
       x: 0, // middle
@@ -313,58 +146,23 @@
       fleeFrom: null,
       zoom: 0,
       climb: null,
+      rung: null, // the line of text (or status bar) it stands on
+      rungNext: null, // and the one it's hopping to
       spin: 0,
       clock: 0,
       squashUntil: 0,
       blinkAt: performance.now() + rand(2000, 5000),
       grab: null,
-      shown: "",
       enabled: true,
     };
-    drawSprites(pet);
     sizeUp(pet);
     attachDrag(pet);
     return pet;
   }
 
-  function drawSprites(pet) {
-    const frames = pet.sp.frames;
-    const maxW = Math.max(...Object.values(frames).map((g) => g[0].length));
-    const maxH = Math.max(...Object.values(frames).map((g) => g.length));
-    pet.cols = maxW + 2;
-    pet.rows = maxH + 2;
-    const D = 3; // drawn at 3x, shown at 3x or 2x
-    pet.canvas.width = pet.cols * D;
-    pet.canvas.height = pet.rows * D;
-    const outline = css("--dim") || "#777";
-    pet.sprites = {};
-    for (const [name, g] of Object.entries(frames)) {
-      const c = document.createElement("canvas");
-      c.width = pet.cols * D;
-      c.height = pet.rows * D;
-      const ctx = c.getContext("2d");
-      const h = g.length;
-      const w = g[0].length;
-      const ox = Math.floor((maxW - w) / 2) + 1; // bottom middle, inside the outline
-      const oy = maxH - h + 1;
-      const filled = (x, y) => g[y] && g[y][x] && g[y][x] !== ".";
-      for (let y = -1; y <= h; y++) {
-        for (let x = -1; x <= w; x++) {
-          let color = filled(x, y) ? COLORS[g[y][x]] : null;
-          if (!color && (filled(x - 1, y) || filled(x + 1, y) || filled(x, y - 1) || filled(x, y + 1))) color = outline;
-          if (!color) continue;
-          ctx.fillStyle = color;
-          ctx.fillRect((x + ox) * D, (y + oy) * D, D, D);
-        }
-      }
-      pet.sprites[name] = c;
-    }
-    pet.shown = "";
-  }
-
   function sizeUp(pet) {
-    pet.w = pet.cols * scale();
-    pet.h = pet.rows * scale();
+    pet.w = pet.art.w * scale();
+    pet.h = pet.art.h * scale();
     pet.node.style.width = `${pet.w}px`;
     pet.node.style.height = `${pet.h}px`;
   }
@@ -385,10 +183,67 @@
   function backOf(pd) {
     if (!pd || !pd.enabled || pd.node.hidden || !pd.on || narrow.matches) return null;
     if (!["idle", "sit", "sleep", "eat", "happy", "walk", "crouch", "dazed"].includes(pd.mode)) return null;
-    const S = scale();
-    const side = SIDE.has(pd.shown);
-    const cx = side ? pd.x - 4 * S * pd.dir : pd.x;
-    return { id: "back", x1: cx - 4 * S, x2: cx + 4 * S, y: pd.y - (side ? 11 : 14) * S };
+    const BACK = { stand: [-9, 47], sit: [0, 73], loaf: [-10, 28] }; // [x from middle, height]
+    const [dx, top] = BACK[pd.look.pose] || BACK.stand;
+    const u = pd.h / pd.art.vh;
+    const cx = pd.x + dx * u * pd.dir;
+    return { id: "back", x1: cx - 7 * u, x2: cx + 7 * u, y: pd.y - top * u };
+  }
+
+  // Mochi's ladder: the top of the status bar and each line of text that's
+  // on screen inside the terminal
+  const screenEl = document.getElementById("screen");
+  const statusEl = term.querySelector(".statusbar");
+
+  function rungRect(node) {
+    if (!node || !node.isConnected || !termVisible() || termMaxed()) return null;
+    const box = screenEl.getBoundingClientRect();
+    if (node === statusEl) {
+      const r = term.getBoundingClientRect();
+      return { x1: r.left + 18, x2: r.right - 18, y: statusEl.getBoundingClientRect().top + 1 };
+    }
+    const range = document.createRange();
+    range.selectNodeContents(node);
+    const t = range.getBoundingClientRect();
+    if (!t.width || t.top < box.top + 2 || t.top > box.bottom - 12) return null;
+    return { x1: t.left + 6, x2: t.right - 6, y: t.top + 1 };
+  }
+
+  function rungs(pet) {
+    const found = [];
+    const add = (node) => {
+      const r = rungRect(node);
+      if (r && r.x2 - r.x1 > pet.w * 0.5) found.push({ node, ...r });
+    };
+    add(statusEl);
+    [...document.getElementById("log").children, document.getElementById("form")].forEach(add);
+    return found;
+  }
+
+  // Where to hop next on the way up to y: the highest rung within a
+  // comfortable hop, or within a full jump if nothing's closer
+  function nextRung(pet, goalY) {
+    const up = rungs(pet).filter((r) => r.y < pet.y - 20 && r.y > goalY + 12);
+    const easy = up.filter((r) => r.y >= pet.y - 170);
+    const pool = easy.length ? easy : up.filter((r) => r.y >= pet.y - pet.sp.jump);
+    if (!pool.length) return null;
+    pool.sort((a, b) => a.y - b.y);
+    return pool[Math.floor(rand(0, Math.min(2, pool.length)))];
+  }
+
+  const reachable = (pet, s) => s.y >= pet.y - pet.sp.jump;
+
+  // Jump to s if it's in reach; otherwise take the next rung of the ladder
+  function jumpUp(pet, s, x) {
+    if (reachable(pet, s)) {
+      jump(pet, s, x);
+      return true;
+    }
+    const r = pet.kind === "cat" && s.id === "window" && nextRung(pet, s.y);
+    if (!r) return false;
+    pet.rungNext = r.node;
+    jump(pet, { id: "nextRung" }, clamp(pet.x + rand(-70, 70), r.x1 + 8, r.x2 - 8));
+    return true;
   }
 
   function surfaces(pet) {
@@ -405,6 +260,10 @@
     if (pet.kind === "cat") {
       const back = backOf(pets.panda);
       if (back) list.push(back);
+      const rung = pet.rung && rungRect(pet.rung);
+      if (rung) list.push({ id: "rung", ...rung });
+      const next = pet.rungNext && rungRect(pet.rungNext);
+      if (next) list.push({ id: "nextRung", ...next });
     }
     list.push({ id: "floor", x1: pet.w / 2, x2: window.innerWidth - pet.w / 2, y: window.innerHeight });
     return list;
@@ -461,6 +320,12 @@
   }
 
   function land(pet, s, impact) {
+    // Reached the next rung of the ladder: it becomes the one it stands on
+    if (s.id === "nextRung") {
+      pet.rung = pet.rungNext;
+      s = { ...s, id: "rung" };
+    } else if (s.id !== "rung") pet.rung = null;
+    pet.rungNext = null;
     pet.on = s.id;
     pet.rel = pet.x - s.x1;
     pet.y = s.y;
@@ -485,7 +350,8 @@
       if (pounced) setTimeout(() => startle(bao, pet), 300);
       return;
     }
-    setMode(pet, "idle", rand(400, 1200));
+    // On a rung: catch its breath, then the next hop
+    setMode(pet, "idle", s.id === "rung" ? rand(250, 550) : rand(400, 1200));
   }
 
   function startle(pet, from) {
@@ -644,8 +510,9 @@
         if (t.on !== pet.on) {
           // Mochi follows Bao anywhere; Bao can't keep up
           const ts = t.on && surfaceById(list, t.on);
-          if (pet.kind === "cat" && ts && t.on !== "back") jump(pet, ts, clamp(t.x, ts.x1, ts.x2));
-          else if (pet.kind === "panda" || !t.on) giveUp(pet);
+          if (pet.kind === "cat" && ts && t.on !== "back") {
+            if (!jumpUp(pet, ts, clamp(t.x, ts.x1, ts.x2))) giveUp(pet);
+          } else if (pet.kind === "panda" || !t.on) giveUp(pet);
           break;
         }
         const d = t.x - pet.x;
@@ -689,7 +556,7 @@
         if (now >= pet.until) {
           // Mochi often leaps somewhere else; otherwise run for it
           if (pet.kind === "cat" && chance(0.5)) {
-            const away = list.filter((x) => x.id !== pet.on && x.id !== "back");
+            const away = list.filter((x) => ![pet.on, "back", "rung", "nextRung"].includes(x.id) && reachable(pet, x));
             const to = away[Math.floor(rand(0, away.length))];
             if (to) {
               jump(pet, to, clamp(pet.x + rand(-160, 160), to.x1, to.x2));
@@ -815,7 +682,7 @@
       if (pet.mode === "sleep") return;
       if (pet.kind === "cat" && pet.on !== "back" && other && other.mode === "sleep") {
         const back = surfaceById(list, "back");
-        if (back) return jump(pet, back, middle(back));
+        if (back && reachable(pet, back)) return jump(pet, back, middle(back));
       }
       if (other && other.mode === "sleep" && other.on === pet.on && pet.on !== "back" && Math.abs(other.x - pet.x) > 60) {
         return moveTo(pet, clamp(other.x - Math.sign(other.x - pet.x) * 44, s.x1, s.x2), sp.walk);
@@ -836,9 +703,24 @@
       if (home) {
         if (pet.kind === "panda" && home.id === "window" && pet.y - home.y > sp.jump) return headForClimb(pet);
         const x = home.id === "back" ? middle(home) : clamp(pet.x + rand(-40, 40), home.x1 + 6, home.x2 - 6);
+        if (!reachable(pet, home)) {
+          // Too high for one jump: up the ladder, from under the window
+          if (Math.abs(pet.x - x) > 260) return moveTo(pet, clamp(x, s.x1, s.x2), sp.run, "run");
+          if (jumpUp(pet, home, x)) return;
+          return setMode(pet, "sit", rand(3000, 6000));
+        }
         if (Math.abs(pet.x - x) < 300 || chance(0.5)) return jump(pet, home, x);
         return moveTo(pet, clamp(x, s.x1, s.x2), sp.run, "run");
       }
+    }
+
+    // Halfway up the ladder: keep climbing, or drop down if the window's gone
+    if (pet.on === "rung") {
+      const win = surfaceById(list, "window");
+      if (win && jumpUp(pet, win, clamp(pet.x + rand(-60, 60), win.x1 + 8, win.x2 - 8))) return;
+      const down = list.find((x) => !["rung", "nextRung", "back"].includes(x.id) && x.y > pet.y);
+      if (down) return jump(pet, down, clamp(pet.x, down.x1, down.x2));
+      return setMode(pet, "sit", 2000);
     }
 
     // Riding on Bao: mostly stay put
@@ -897,52 +779,137 @@
 
   /* --- Drawing ------------------------------------------------------------ */
 
-  function frameFor(pet, now) {
-    const step = Math.floor(pet.clock * 3) % 2;
+  // What it looks like doing what it's doing
+  function lookFor(pet, now) {
+    const cat = pet.kind === "cat";
+    const look = {
+      pose: "stand",
+      gait: "",
+      eyes: "open",
+      brow: "normal",
+      mouth: "smile",
+      prop: "",
+      blush: "0",
+      sweat: "0",
+      ground: pet.on ? "1" : "0",
+    };
     switch (pet.mode) {
       case "walk":
       case "toClimb":
+        look.gait = "walk";
+        break;
       case "climb":
-        return step ? "walkA" : "walkB";
+        Object.assign(look, { gait: "walk", brow: "angry", mouth: "smirk", ground: "0" }); // hard work
+        break;
       case "run":
-      case "flee":
+        Object.assign(look, { gait: "run", mouth: "open" });
+        break;
       case "chase":
+        Object.assign(look, cat ? { gait: "run", eyes: "focus", brow: "angry", mouth: "smirk" } : { gait: "run", brow: "angry", mouth: "open" });
+        break;
+      case "flee":
+        Object.assign(look, { gait: "run", eyes: "wide", brow: "worried", mouth: "open", sweat: "1" });
+        break;
       case "zoomies":
-        return step ? "run1" : "run2";
-      case "sit":
-      case "dazed":
-        return "sit";
-      case "eat":
-        return Math.floor(now / 320) % 2 ? "eat1" : "eat2";
-      case "groom":
-        return Math.floor(now / 420) % 2 ? "groom1" : "groom2";
-      case "sleep":
-        return "sleep";
-      case "happy":
-        return "happy";
+        Object.assign(look, { gait: "run", eyes: "wide", brow: "raised", mouth: "open" });
+        break;
+      case "crouch":
+        Object.assign(look, cat ? { eyes: "focus", brow: "angry", mouth: "smirk" } : { brow: "angry", mouth: "smirk" });
+        break;
       case "jump":
+        Object.assign(look, cat ? { gait: "leap", eyes: "focus", brow: "angry", mouth: "smirk" } : { gait: "leap", eyes: "wide", brow: "raised", mouth: "open" });
+        break;
       case "fall":
+        Object.assign(look, { gait: cat ? "leap" : "flail", eyes: "wide", brow: "worried", mouth: "open" });
+        break;
       case "held":
-        return pet.kind === "cat" ? "run1" : "stand";
-      default:
-        return "stand";
+        Object.assign(look, cat ? { gait: "dangle", eyes: "wide", brow: "worried", mouth: "open" } : { gait: "dangle", eyes: "open", brow: "raised" });
+        break;
+      case "startled":
+        Object.assign(look, { eyes: "wide", brow: "raised", mouth: "open", sweat: "1" });
+        break;
+      case "roll":
+        Object.assign(look, { eyes: "happy", brow: "raised", mouth: "open" });
+        break;
+      case "sit":
+        look.pose = "sit";
+        break;
+      case "dazed":
+        Object.assign(look, { pose: "sit", eyes: "dizzy", brow: "worried", mouth: "flat" });
+        break;
+      case "happy":
+        Object.assign(look, { pose: "sit", eyes: "happy", brow: "raised", mouth: "open", blush: "1" });
+        break;
+      case "eat":
+        Object.assign(look, {
+          pose: "sit",
+          prop: cat ? "fish" : "bamboo",
+          eyes: "happy",
+          brow: "raised",
+          mouth: Math.floor(now / 280) % 2 ? "open" : "smile", // chewing
+          blush: "1",
+        });
+        break;
+      case "groom":
+        Object.assign(look, { pose: "sit", prop: "paw", eyes: "happy", brow: "raised", mouth: "tongue" });
+        break;
+      case "sleep":
+        Object.assign(look, { pose: "loaf", eyes: "sleep" });
+        break;
+    }
+    // Blinks now and then
+    if (look.eyes === "open" && now > pet.blinkAt) {
+      if (now > pet.blinkAt + 150) pet.blinkAt = now + rand(2500, 6000);
+      else look.eyes = "blink";
+    }
+    return look;
+  }
+
+  // How long one stride takes, so the paws keep pace with the ground
+  // rather than skating over it
+  function stride(pet, look) {
+    if (look.gait !== "walk" && look.gait !== "run") return;
+    const speed = pet.mode === "climb" ? pet.sp.climb || pet.sp.walk : pet.speed || pet.sp.walk;
+    const cyc = clamp(((look.gait === "run" ? 0.62 : 0.34) * pet.h) / Math.max(speed, 20), 0.18, 0.9);
+    if (!pet.cyc || Math.abs(cyc - pet.cyc) / pet.cyc > 0.15) {
+      pet.cyc = cyc;
+      pet.node.style.setProperty("--cyc", `${cyc.toFixed(3)}s`);
+    }
+  }
+
+  // The pupils turn towards the pointer
+  function lookAt(pet, look) {
+    let lx = 0;
+    let ly = 0;
+    const ptr = T.pointer();
+    if ((look.eyes === "open" || look.eyes === "focus") && ptr.t) {
+      const hx = pet.x + (look.pose === "stand" ? 0.24 * pet.w * pet.dir : 0);
+      const hy = pet.y - pet.h * 0.64;
+      const dx = ptr.x - hx;
+      const dy = ptr.y - hy;
+      const d = Math.hypot(dx, dy) || 1;
+      const k = Math.min(d / 50, 1) * 1.3;
+      lx = (dx / d) * k * pet.dir;
+      ly = (dy / d) * k;
+    }
+    if (Math.abs(lx - pet.lx) > 0.05 || Math.abs(ly - pet.ly) > 0.05) {
+      pet.lx = lx;
+      pet.ly = ly;
+      pet.node.style.setProperty("--lx", `${lx.toFixed(2)}px`);
+      pet.node.style.setProperty("--ly", `${ly.toFixed(2)}px`);
     }
   }
 
   function render(pet, now) {
-    let name = frameFor(pet, now);
-    if ((name === "stand" || name === "sit") && now > pet.blinkAt) {
-      if (now > pet.blinkAt + 140) pet.blinkAt = now + rand(2500, 6000);
-      else name = name === "sit" ? "blink" : "standBlink";
+    const look = lookFor(pet, now);
+    for (const [key, value] of Object.entries(look)) {
+      if (pet.look[key] !== value) pet.node.dataset[key] = value;
     }
-    if (name !== pet.shown) {
-      pet.ctx.clearRect(0, 0, pet.canvas.width, pet.canvas.height);
-      pet.ctx.drawImage(pet.sprites[name], 0, 0);
-      pet.shown = name;
-    }
+    pet.look = look;
+    stride(pet, look);
+    lookAt(pet, look);
 
     const S = scale();
-    const step = Math.floor(pet.clock * 3) % 2;
     let tilt = 0;
     let bob = 0;
     let sx = 1;
@@ -955,8 +922,7 @@
       case "flee":
       case "chase":
       case "zoomies":
-        bob = step ? -S : 0;
-        break;
+        break; // the drawing bobs along with its steps
       case "held":
         tilt = Math.sin(now / 140) * 12;
         break;
@@ -977,10 +943,10 @@
         center = true;
         break;
       case "happy":
-        bob = -Math.abs(Math.sin(now / 110)) * 2 * S;
+        bob = -Math.abs(Math.sin(now / 110)) * 5 * S;
         break;
       case "startled":
-        bob = -Math.abs(Math.sin(now / 70)) * 3 * S;
+        bob = -Math.abs(Math.sin(now / 70)) * 7 * S;
         break;
       case "crouch":
         sx = 1.12;
@@ -999,10 +965,11 @@
     }
 
     const x = Math.round(pet.x - pet.w / 2);
-    const y = pet.mode === "climb" ? Math.round(pet.y - pet.w / 2 - pet.h / 2) : Math.round(pet.y - pet.h + S + bob);
+    const below = ((pet.art.vh - pet.art.foot) / pet.art.vh) * pet.h; // the drawing's margin under its feet
+    const y = pet.mode === "climb" ? Math.round(pet.y - pet.w / 2 - pet.h / 2) : Math.round(pet.y - pet.h + below + bob);
     pet.node.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-    pet.canvas.style.transformOrigin = center ? "50% 50%" : "50% 100%";
-    pet.canvas.style.transform = `rotate(${tilt * pet.dir}deg) scaleX(${pet.dir}) scale(${sx}, ${sy})`;
+    pet.img.style.transformOrigin = center ? "50% 50%" : "50% 100%";
+    pet.img.style.transform = `rotate(${tilt * pet.dir}deg) scaleX(${pet.dir}) scale(${sx}, ${sy})`;
     pet.node.classList.toggle("is-sleeping", pet.mode === "sleep");
   }
 
@@ -1099,6 +1066,7 @@
     if (!pet.enabled) return "put away";
     const friend = pet.kind === "cat" ? "Bao" : "Mochi";
     if (pet.on === "back") return pet.mode === "sleep" ? "napping on Bao" : "riding on Bao";
+    if (pet.on === "rung" || ((pet.rung || pet.rungNext) && ["crouch", "jump"].includes(pet.mode))) return "hopping up the text like a ladder";
     const moods = {
       wait: "on the way",
       idle: "looking around",
@@ -1191,10 +1159,6 @@
   root.classList.toggle("has-pets", enabled.panda || enabled.cat);
 
   narrow.addEventListener("change", () => all().forEach(sizeUp));
-  new MutationObserver(() => all().forEach(drawSprites)).observe(root, {
-    attributes: true,
-    attributeFilter: ["data-theme"],
-  });
 
   // They drop in one after the other
   setTimeout(() => drop(pets.panda, term.getBoundingClientRect().right - 110), 1800);
