@@ -18,6 +18,9 @@
  *                lands on her feet. Chases your cursor and the text caret,
  *                grooms, gets the zoomies, pounces on Bao and rides on him.
  *
+ * Tip a phone or tablet and they slide to the low side (Bao on its bottom,
+ * Mochi scrambling); shove the window hard and they skid, or go flying.
+ *
  * Needs toys.js (idle time and the pointer) and pet-art.js (the drawings)
  * loaded first.
  */
@@ -67,12 +70,17 @@
       jump: 170, // the highest it can jump; any higher and it climbs
       gravity: 2500,
       feet: false, // lands on its feet?
+      // Holding on: slides once tipped past slope (sine of the angle), or
+      // when what it stands on changes speed faster than shove (px/s²);
+      // slide is how much it drags once sliding (sine again)
+      grip: { slope: 0.24, slide: 0.2, shove: 2600 },
       sleepAfter: 30_000,
       weights: { walk: 30, sit: 18, eat: 20, roll: 8, chase: 12, idle: 12 },
       traits: [
         ["speed", "●●○○○  slow. Waddles, runs only when scared"],
         ["jump", "●○○○○  low. Climbs the side of the window instead"],
         ["weight", "●●●●●  heavy. Tumbles when thrown, lands dizzy"],
+        ["grip", "●○○○○  slippery. Slides on its bottom at a small tilt"],
         ["energy", "lazy. Naps after 30 seconds of quiet"],
         ["likes", "bamboo, naps, chasing Mochi (and losing)"],
         ["quirks", "does rolls, falls off edges, lets Mochi ride on its back"],
@@ -86,12 +94,14 @@
       jump: 260, // higher than this, she uses the text as a ladder
       gravity: 2000,
       feet: true,
+      grip: { slope: 0.38, slide: 0.3, shove: 4200 },
       sleepAfter: 20_000,
       weights: { walk: 20, sit: 12, groom: 16, zoomies: 10, chase: 24, ride: 8, idle: 10 },
       traits: [
         ["speed", "●●●●●  fast. Sprints, gets the zoomies"],
         ["jump", "●●●●○  high. Pounces; hops up the lines of text like a ladder"],
         ["weight", "●○○○○  light. Always lands on its feet"],
+        ["grip", "●●●●○  claws. Holds on till it's steep, then scrambles"],
         ["energy", "sleepy. Naps after 20 seconds, ideally on Bao"],
         ["likes", "your cursor, the text caret, pouncing on Bao"],
         ["quirks", "grooms, runs from Bao, rides on Bao's back"],
@@ -149,6 +159,11 @@
       rung: null, // the line of text (or status bar) it stands on
       rungNext: null, // and the one it's hopping to
       spin: 0,
+      slip: 0, // sliding speed along what it stands on
+      sliding: false,
+      tumble: false, // Bao rolling over and over as it slides
+      tumbled: false,
+      carry: { x: 0, y: 0 }, // how fast what it stands on was moving
       clock: 0,
       squashUntil: 0,
       blinkAt: performance.now() + rand(2000, 5000),
@@ -331,6 +346,9 @@
     pet.y = s.y;
     pet.vx = 0;
     pet.vy = 0;
+    pet.carry = surfaceVel(pet, s);
+    pet.slip = 0;
+    pet.sliding = false;
     pet.jumpTo = null;
     pet.spin = 0;
     pet.squashUntil = performance.now() + 150;
@@ -403,6 +421,213 @@
   }
 
   /* ========================================================================
+     Pushed about: tipping the phone, shoving the window
+     ======================================================================== */
+
+  // Which way the screen is tipped: -1 (left side down) to 1 (right side
+  // down), from the phone's tilt sensor where there is one
+  const tilt = { x: 0, target: 0, live: false, granted: false };
+
+  window.addEventListener("deviceorientation", (e) => {
+    if (e.beta == null || e.gamma == null) return; // computers send one empty reading
+    tilt.live = true;
+    // Which way is up, in the phone's own axes (x to its right, y to its top)
+    const b = (e.beta * Math.PI) / 180;
+    const g = (e.gamma * Math.PI) / 180;
+    const upX = -Math.cos(b) * Math.sin(g);
+    const upY = Math.sin(b);
+    // ...and along the screen, which turns with the phone
+    const turned = screen.orientation ? screen.orientation.angle : window.orientation || 0;
+    const a = ((turned % 360) + 360) % 360;
+    const upRight = a === 90 ? -upY : a === 180 ? -upX : a === 270 ? upY : upX;
+    tilt.target = clamp(-upRight, -1, 1); // eased in each frame (see trackMotion)
+  });
+
+  const touchy = window.matchMedia("(pointer: coarse)").matches || navigator.maxTouchPoints > 0;
+
+  // iPhones and iPads ask first, and only straight after a tap or key
+  async function askTilt() {
+    const D = window.DeviceOrientationEvent;
+    if (!D || typeof D.requestPermission !== "function") return true;
+    try {
+      tilt.granted = (await D.requestPermission()) === "granted";
+    } catch (e) {
+      tilt.granted = false;
+    }
+    if (tilt.granted) await new Promise((r) => setTimeout(r, 500)); // the first reading
+    return tilt.live;
+  }
+
+  function tiltState() {
+    if (tilt.live) return "on";
+    const D = window.DeviceOrientationEvent;
+    if (touchy && D && typeof D.requestPermission === "function" && !tilt.granted) return "ask";
+    return "none";
+  }
+
+  // How fast the window is being dragged, and the browser window moved
+  // about the screen, smoothed over a few frames
+  const motion = {
+    rect: null,
+    at: { x: 0, y: 0, px: 0, py: 0 }, // how far the window and the page have moved, all told
+    past: [],
+    sx: window.screenX,
+    sy: window.screenY,
+    iw: window.innerWidth,
+    dragAt: -1e9,
+    win: { x: 0, y: 0 },
+    page: { x: 0, y: 0 },
+  };
+
+  function trackMotion(dt, now) {
+    const r = term.getBoundingClientRect();
+    if (root.classList.contains("is-dragging")) motion.dragAt = now;
+    const p = motion.rect;
+    let wx = 0;
+    let wy = 0;
+    // Only a drag counts, and not a resize (or the window re-centring)
+    if (p && now - motion.dragAt < 250 && Math.abs(r.width - p.width) < 0.5 && Math.abs(r.height - p.height) < 0.5) {
+      wx = r.left - p.left;
+      wy = r.top - p.top;
+    }
+    motion.rect = r;
+    let px = 0;
+    let py = 0;
+    if (window.innerWidth === motion.iw) {
+      px = window.screenX - motion.sx;
+      py = window.screenY - motion.sy;
+    }
+    motion.sx = window.screenX;
+    motion.sy = window.screenY;
+    motion.iw = window.innerWidth;
+    const small = (d) => (Math.abs(d) > 160 ? 0 : d); // a big jump is a move to another screen
+    const at = motion.at;
+    at.x += small(wx);
+    at.y += small(wy);
+    at.px += small(px);
+    at.py += small(py);
+    const past = motion.past;
+    past.push({ t: now, ...at });
+    while (past.length > 2 && now - past[0].t > 100) past.shift();
+    const span = (now - past[0].t) / 1000;
+    const then = past[0];
+    motion.win = span > 0.03 ? { x: (at.x - then.x) / span, y: (at.y - then.y) / span } : { x: 0, y: 0 };
+    motion.page = span > 0.03 ? { x: (at.px - then.px) / span, y: (at.py - then.py) / span } : { x: 0, y: 0 };
+
+    // The phone's tilt, eased so a jolt of the hand doesn't count
+    tilt.x += (tilt.target - tilt.x) * Math.min(1, dt / 0.12);
+  }
+
+  function surfaceVel(pet, s) {
+    if (s.id === "back") return pet.carry; // goes wherever Bao goes
+    const { page, win } = motion;
+    if (s.id === "window" || s.id === "rung" || s.id === "nextRung") return { x: win.x + page.x, y: win.y + page.y };
+    return { x: page.x, y: page.y };
+  }
+
+  // Sliding, when it can't hold on. Returns true while it has this frame.
+  function slide(pet, s, dt, now) {
+    const sp = pet.sp;
+    const grip = sp.grip;
+    const w = surfaceVel(pet, s);
+    const was = pet.carry;
+    pet.carry = w;
+    if (s.id === "back") return false;
+    const dvx = w.x - was.x;
+    const dvy = w.y - was.y;
+
+    // Going up fast and stopped dead: it keeps going, into the air
+    if (was.y < -240 && dvy / dt > sp.gravity * 0.8) {
+      pet.on = null;
+      pet.rung = null;
+      pet.vx = was.x + pet.slip;
+      pet.vy = was.y;
+      pet.slip = 0;
+      pet.sliding = false;
+      pet.pending = null;
+      setMode(pet, "fall");
+      say(pet, "!");
+      return true;
+    }
+
+    const G = 1800 * scale();
+    const slope = tilt.live ? tilt.x : 0;
+    const steep = Math.abs(slope) > grip.slope;
+    const shoved = Math.abs(dvx) / dt > grip.shove;
+    if (!pet.sliding) {
+      if (!steep && !shoved) return false;
+      pet.sliding = true;
+      pet.slip = 0;
+      pet.tumble = false;
+      pet.tumbled = false;
+      pet.pending = null;
+      pet.climb = null;
+      pet.chase = null;
+      setMode(pet, "slide");
+    }
+    // Inertia: what it stands on sped up or stopped, and it didn't
+    pet.slip -= dvx;
+    // The slope pulls it down, and it drags
+    pet.slip += G * slope * dt;
+    const drag = G * grip.slide * dt;
+    pet.slip = Math.abs(pet.slip) > drag ? pet.slip - Math.sign(pet.slip) * drag : 0;
+    pet.slip = clamp(pet.slip, -650, 650);
+
+    // Bumps into the side of the screen and stays pressed against it
+    let x = pet.x + pet.slip * dt;
+    const left = pet.w / 2;
+    const right = window.innerWidth - pet.w / 2;
+    if (x < left || x > right) {
+      const hit = Math.abs(pet.slip);
+      x = clamp(x, left, right);
+      pet.slip = 0;
+      if (hit > 140) {
+        pet.squashUntil = now + 180;
+        say(pet, hit > 380 && pet.kind === "panda" ? "@" : "!");
+        if (hit > 380) pet.tumbled = true;
+      }
+    }
+    pet.rel += x - pet.x;
+    pet.x = x;
+
+    // Bao faces where it's going; Mochi faces uphill, claws out
+    const way = Math.sign(pet.slip || slope) || pet.dir;
+    pet.dir = pet.kind === "cat" ? -way : way;
+    pet.speed = sp.run;
+    pet.clock += dt * 3;
+    if (pet.kind === "panda") {
+      pet.tumble = Math.abs(pet.slip) > (pet.tumble ? 140 : 380);
+      if (pet.tumble) {
+        pet.tumbled = true;
+        pet.spin += pet.slip * dt * 2.2;
+      } else pet.spin = 0;
+    }
+
+    // Off the end of what it stood on
+    if (pet.x < s.x1 - 14 || pet.x > s.x2 + 14) {
+      pet.on = null;
+      pet.rung = null;
+      pet.vx = w.x + pet.slip;
+      pet.vy = Math.min(w.y, 0);
+      pet.slip = 0;
+      pet.sliding = false;
+      pet.tumble = false;
+      setMode(pet, "fall");
+      return true;
+    }
+
+    // Came to a stop, and it's level enough to stand
+    if (!pet.slip && !steep) {
+      pet.sliding = false;
+      pet.tumble = false;
+      pet.spin = 0;
+      if (pet.kind === "panda" && pet.tumbled) setMode(pet, "dazed", 1600);
+      else setMode(pet, "idle", rand(500, 1000));
+    }
+    return true;
+  }
+
+  /* ========================================================================
      Each frame
      ======================================================================== */
 
@@ -439,10 +664,14 @@
     // The window shrank or moved out from under it
     if (pet.x < s.x1 - 14 || pet.x > s.x2 + 14) {
       pet.on = null;
-      pet.vx = 0;
+      pet.vx = pet.carry.x;
+      pet.slip = 0;
+      pet.sliding = false;
       setMode(pet, "fall");
       return;
     }
+
+    if (slide(pet, s, dt, now)) return;
 
     const advance = (target, speed) => {
       const d = target - pet.x;
@@ -856,6 +1085,11 @@
       case "sleep":
         Object.assign(look, { pose: "loaf", eyes: "sleep" });
         break;
+      case "slide":
+        if (cat) Object.assign(look, pet.slip ? { gait: "run", eyes: "wide", brow: "worried", mouth: "open" } : { eyes: "wide", brow: "worried", mouth: "flat" });
+        else if (pet.tumble) Object.assign(look, { eyes: "wide", brow: "raised", mouth: "open" });
+        else Object.assign(look, { pose: "sit", eyes: "wide", brow: "raised", mouth: pet.slip ? "open" : "flat", sweat: "1" });
+        break;
     }
     // Blinks now and then
     if (look.eyes === "open" && now > pet.blinkAt) {
@@ -910,7 +1144,7 @@
     lookAt(pet, look);
 
     const S = scale();
-    let tilt = 0;
+    let turn = 0; // the drawing's angle
     let bob = 0;
     let sx = 1;
     let sy = 1;
@@ -924,23 +1158,29 @@
       case "zoomies":
         break; // the drawing bobs along with its steps
       case "held":
-        tilt = Math.sin(now / 140) * 12;
+        turn = Math.sin(now / 140) * 12;
         break;
       case "jump":
       case "fall":
-        if (pet.sp.feet) tilt = clamp(pet.vy / 55, -22, 22);
+        if (pet.sp.feet) turn = clamp(pet.vy / 55, -22, 22);
         else if (pet.mode === "fall") {
-          tilt = pet.spin;
+          turn = pet.spin;
           center = true;
         }
         break;
       case "roll":
-        tilt = pet.spin;
+        turn = pet.spin;
         center = true;
         break;
       case "climb":
-        tilt = -90;
+        turn = -90;
         center = true;
+        break;
+      case "slide":
+        if (pet.tumble) {
+          turn = pet.spin;
+          center = true;
+        }
         break;
       case "happy":
         bob = -Math.abs(Math.sin(now / 110)) * 5 * S;
@@ -956,12 +1196,16 @@
         sy = 1 + Math.sin(now / 650) * 0.035; // breathing
         break;
       case "dazed":
-        tilt = Math.sin(now / 160) * 7;
+        turn = Math.sin(now / 160) * 7;
         break;
     }
     if (now < pet.squashUntil) {
       sx *= 1.14;
       sy *= 0.8;
+    }
+    // On a tipped phone, standing pets lean to stay upright
+    if (tilt.live && pet.on && Math.abs(tilt.x) > 0.06 && !center && pet.mode !== "climb") {
+      turn += -Math.asin(tilt.x) * (180 / Math.PI) * 0.6 * pet.dir;
     }
 
     const x = Math.round(pet.x - pet.w / 2);
@@ -969,7 +1213,7 @@
     const y = pet.mode === "climb" ? Math.round(pet.y - pet.w / 2 - pet.h / 2) : Math.round(pet.y - pet.h + below + bob);
     pet.node.style.transform = `translate3d(${x}px, ${y}px, 0)`;
     pet.img.style.transformOrigin = center ? "50% 50%" : "50% 100%";
-    pet.img.style.transform = `rotate(${tilt * pet.dir}deg) scaleX(${pet.dir}) scale(${sx}, ${sy})`;
+    pet.img.style.transform = `rotate(${turn * pet.dir}deg) scaleX(${pet.dir}) scale(${sx}, ${sy})`;
     pet.node.classList.toggle("is-sleeping", pet.mode === "sleep");
   }
 
@@ -1089,6 +1333,7 @@
       crouch: "about to jump",
       jump: "jumping",
       fall: "falling!",
+      slide: pet.slip ? (pet.tumble ? "tumbling!" : "sliding!") : "pressed against the side",
     };
     if (termMaxed()) return "hiding while the window is big";
     return moods[pet.mode] || "around";
@@ -1169,6 +1414,7 @@
     const dt = Math.min((now - last) / 1000, 0.05);
     last = now;
     requestAnimationFrame(loop);
+    trackMotion(dt, now);
     all().forEach((pet) => stepPet(pet, dt, now));
   }
   requestAnimationFrame(loop);
@@ -1207,5 +1453,6 @@
       const pet = find(name);
       return pet ? feed(pet) : false;
     },
+    tilt: { state: tiltState, ask: askTilt },
   };
 })();

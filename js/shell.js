@@ -859,6 +859,7 @@
         if (!who) {
           P.list().forEach((pet, i) => card(pet, i === 0));
           out(span("Drag them to pick them up, throw them, or click one to pat it.", "dim")).style.marginTop = "12px";
+          out(span("Tip your phone, or shove the window hard, and they slide. See ", "dim"), cmd("tilt"), span(".", "dim"));
           return true;
         }
         const found = P.find(who.toLowerCase());
@@ -909,6 +910,36 @@
     },
 
     panda: { hidden: true, run: ([choice]) => commands.pets.run(["panda", choice]) },
+
+    tilt: {
+      desc: "tip your phone and the pets slide",
+      run() {
+        const P = window.Toys && window.Toys.pets;
+        if (!P || !P.tilt) return err("tilt: the pets aren't here.");
+        const done = () => out("Tilt is on. Tip your phone and the pets slide to the low side.");
+        const state = P.tilt.state();
+        if (state === "on") return done();
+        if (state === "ask") {
+          // iPhones ask first, and only straight after a tap: try now (Enter
+          // counts), and leave a button in case it was too late
+          const allow = make("button", "cmd", "allow tilt");
+          allow.type = "button";
+          const row = out("Your phone needs your OK first: ", allow);
+          const ask = () =>
+            P.tilt.ask().then((ok) => {
+              if (!ok) return;
+              row.remove();
+              done();
+            });
+          allow.addEventListener("click", ask);
+          ask();
+          return true;
+        }
+        out("This screen can't feel tilt, but you can shove the window: drag it fast and stop dead, and the pets keep going.");
+        out(span("On a phone or tablet, tip it and they slide to the low side.", "dim"));
+        return true;
+      },
+    },
 
     screensaver: {
       desc: "start the screensaver now",
