@@ -873,6 +873,8 @@ html:not(.js) .titlebar__hint {
   :root {
     --size: 13px;
     --edge: 8px;
+    --win-w: 100vw; /* on phones the window fills the screen */
+    --win-h: 100vh;
   }
 
   .dock {
@@ -882,6 +884,11 @@ html:not(.js) .titlebar__hint {
 
   .statusbar button {
     padding: 0 5px;
+  }
+
+  /* A shelf above the window for the pets to stand on */
+  .has-pets .term:not(.is-max) {
+    top: calc(var(--edge) + 38px);
   }
 
   /* Phones: the window fills the screen, so it isn't moved or resized */
@@ -920,24 +927,27 @@ html:not(.js) .titlebar__hint {
 
 /* --- Desktop toys (js/toys.js) -------------------------------------------- */
 
-/* The panda: above the window, so it can stand on its top edge */
-.panda {
+/* The pets (js/pets.js): above the window, so they can stand on its top
+   edge. pets.js sets their size and position. */
+.pet {
   position: fixed;
   top: 0;
   left: 0;
   z-index: 3;
-  width: 54px;
-  height: 51px;
   cursor: grab;
   touch-action: none;
   will-change: transform;
 }
 
-.panda[hidden] {
+.pet--cat {
+  z-index: 4; /* in front of Bao when it rides on its back */
+}
+
+.pet[hidden] {
   display: none;
 }
 
-.panda__img {
+.pet__img {
   display: block;
   width: 100%;
   height: 100%;
@@ -945,16 +955,16 @@ html:not(.js) .titlebar__hint {
   transform-origin: 50% 100%;
 }
 
-.is-holding-panda,
-.is-holding-panda * {
+.is-holding-pet,
+.is-holding-pet * {
   cursor: grabbing !important;
   user-select: none;
 }
 
-.panda__zzz {
+.pet__zzz {
   position: absolute;
   top: -6px;
-  right: -4px;
+  right: 0;
   display: none;
   color: var(--dim);
   font-size: 13px;
@@ -962,7 +972,7 @@ html:not(.js) .titlebar__hint {
   pointer-events: none;
 }
 
-.panda.is-sleeping .panda__zzz {
+.pet.is-sleeping .pet__zzz {
   display: block;
   animation: zzz 2.4s ease-in-out infinite;
 }
@@ -973,16 +983,18 @@ html:not(.js) .titlebar__hint {
   100% { opacity: 0; transform: translate(12px, -18px) scale(1.2); }
 }
 
-.panda__heart {
+/* What they say: ♥ ♪ ! ? @ … */
+.pet__say {
   position: absolute;
-  top: -4px;
-  color: #f2738f;
-  font-size: 16px;
+  top: -6px;
+  color: var(--yellow);
+  font-size: 15px;
+  font-weight: 700;
   pointer-events: none;
-  animation: heart 1s ease-out forwards;
+  animation: say 1.1s ease-out forwards;
 }
 
-@keyframes heart {
+@keyframes say {
   from { opacity: 1; transform: translate(-50%, 0) scale(0.6); }
   to { opacity: 0; transform: translate(-50%, -34px) scale(1.3); }
 }
@@ -1078,7 +1090,7 @@ html:not(.js) .titlebar__hint {
     animation: none;
   }
 
-  .panda.is-sleeping .panda__zzz {
+  .pet.is-sleeping .pet__zzz {
     animation: none;
   }
 

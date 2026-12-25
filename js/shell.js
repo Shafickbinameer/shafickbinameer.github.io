@@ -630,7 +630,10 @@
       usage: "cat <file>",
       fill: "cat ",
       run(args) {
-        if (!args.length) return err("cat: which file? Try ", cmd("cat about.txt", "cat ~/about.txt"));
+        if (!args.length) {
+          if (window.Toys && window.Toys.pets) return out("meow. (That's Mochi. For files, try ", cmd("cat about.txt", "cat ~/about.txt"), ".)");
+          return err("cat: which file? Try ", cmd("cat about.txt", "cat ~/about.txt"));
+        }
         let ok = true;
         args.forEach((target) => {
           const { parts, node } = resolve(target);
@@ -837,28 +840,75 @@
       },
     },
 
-    panda: {
-      desc: "the panda on the desktop",
-      usage: "panda [on | off]",
-      options: () => ["on", "off"],
-      run([choice]) {
-        if (!window.Toys) return err("panda: it wandered off.");
-        if (choice && choice !== "on" && choice !== "off") return err("panda: use ", cmd("panda on"), " or ", cmd("panda off"));
-        const on = choice ? choice === "on" : !window.Toys.panda.enabled;
-        window.Toys.panda.set(on);
-        if (on) out("The panda is out. Drag it around, throw it, or click it to pat it.");
-        else out("The panda went to bed. ", cmd("panda on"), " brings it back.");
+    pets: {
+      desc: "Bao the panda and Mochi the cat",
+      usage: "pets [panda | cat] [on | off]",
+      options: () => ["panda", "cat"],
+      run([who, choice]) {
+        const P = window.Toys && window.Toys.pets;
+        if (!P) return err("pets: they wandered off.");
+        const card = (pet, first) => {
+          const head = out(span(`${pet.name} the ${pet.title}`, "hl"), span(`  ${pet.mood}`, "dim"));
+          if (!first) head.style.marginTop = "12px";
+          const table = make("div", "table");
+          pet.traits.forEach(([name, value]) => table.append(span(name, "dim"), span(value)));
+          block(table);
+          out(cmd(`pet ${pet.kind}`), "  ", cmd(`feed ${pet.kind}`), "  ", cmd(`pets ${pet.kind} ${pet.enabled ? "off" : "on"}`));
+          return true;
+        };
+        if (!who) {
+          P.list().forEach((pet, i) => card(pet, i === 0));
+          out(span("Drag them to pick them up, throw them, or click one to pat it.", "dim")).style.marginTop = "12px";
+          return true;
+        }
+        const found = P.find(who.toLowerCase());
+        if (!found) return err(`pets: no pet called '${who}'. There's `, cmd("pets panda"), " and ", cmd("pets cat"));
+        if (!choice) return card(P.list().find((p) => p.kind === found.kind), true);
+        if (choice !== "on" && choice !== "off") {
+          return err("pets: use ", cmd(`pets ${found.kind} on`), " or ", cmd(`pets ${found.kind} off`));
+        }
+        P.set(found.kind, choice === "on");
+        if (choice === "on") out(`${found.name} is out. Look up.`);
+        else out(`${found.name} went to bed. `, cmd(`pets ${found.kind} on`), " brings it back.");
+        return true;
       },
     },
 
     pet: {
-      hidden: true,
-      run() {
-        if (!window.Toys || !window.Toys.panda.enabled) return err("pet: there's nobody here to pet. Try ", cmd("panda on"));
-        window.Toys.panda.pat();
+      desc: "pat a pet",
+      usage: "pet [panda | cat]",
+      options: () => ["panda", "cat"],
+      run([who]) {
+        const P = window.Toys && window.Toys.pets;
+        if (!P) return err("pet: there's nobody here.");
+        const found = who && P.find(who.toLowerCase());
+        if (who && !found) return err(`pet: no pet called '${who}'. Try `, cmd("pets"));
+        const patted = (found ? [found.kind] : P.kinds).filter((kind) => P.pat(kind));
+        if (!patted.length) return err("pet: nobody to pat right now (put away, or mid-air). Try ", cmd("pets"));
         out("♥");
+        return true;
       },
     },
+
+    feed: {
+      desc: "give the pets a snack",
+      usage: "feed [panda | cat]",
+      options: () => ["panda", "cat"],
+      run([who]) {
+        const P = window.Toys && window.Toys.pets;
+        if (!P) return err("feed: there's nobody here.");
+        const found = who && P.find(who.toLowerCase());
+        if (who && !found) return err(`feed: no pet called '${who}'. Try `, cmd("pets"));
+        const fed = (found ? [found.kind] : P.kinds).filter((kind) => P.feed(kind));
+        if (!fed.length) return err("feed: nobody can eat right now (put away, or mid-air). Try ", cmd("pets"));
+        fed.forEach((kind) =>
+          out(kind === "panda" ? "Bao gets a stalk of bamboo. Crunch." : "Mochi gets a fish. Gone in seconds.")
+        );
+        return true;
+      },
+    },
+
+    panda: { hidden: true, run: ([choice]) => commands.pets.run(["panda", choice]) },
 
     screensaver: {
       desc: "start the screensaver now",
@@ -975,6 +1025,9 @@
         let result = runOne(part);
         await reveal(nodesAfter(mark));
         if (result && typeof result.then === "function") result = await result;
+        // The desktop pets react to commands (see pets.js)
+        const [ran = ""] = tokens(part);
+        window.dispatchEvent(new CustomEvent("shell:command", { detail: { name: ran.toLowerCase(), ok: result !== false } }));
         if (result === false) break;
       }
     }
