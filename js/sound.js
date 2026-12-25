@@ -6,8 +6,8 @@
  * the intro on a fresh visit stays silent; sound starts with the first
  * interaction and carries on to the pages you open from there.
  *
- * On by default; the speaker icon, the "m" key or the terminal's
- * "sound on/off" command switches it, and the choice is remembered.
+ * On by default; the sound button in the status bar or the "sound on/off"
+ * command switches it, and the choice is remembered.
  */
 (function () {
   const STORAGE_KEY = "ms-sound";

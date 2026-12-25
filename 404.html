@@ -2,62 +2,54 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Page not found · Mohammed Shafick</title>
-    <meta name="theme-color" content="#f1ebdf" />
-    <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
-    <link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-192.png" />
-    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>No such file · Mohammed Shafick</title>
     <meta name="robots" content="noindex" />
-
-    <!-- Paper colour before any CSS loads, so a page change never flashes white -->
+    <meta name="theme-color" content="#0f1011" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png" />
     <style>
-      html { background: #f1ebdf; }
-      html[data-theme="dark"] { background: #1c1815; }
+      html { background: #0f1011; }
+      html[data-theme="paper"] { background: #f1ebdf; }
+      html[data-theme="amber"] { background: #120c03; }
+      html[data-theme="green"] { background: #030b05; }
     </style>
-
     <script>
-      document.documentElement.classList.add("js");
       try {
-        var t = localStorage.getItem("ms-theme");
-        if (t === "dark" || t === "light") document.documentElement.dataset.theme = t;
-        var s = localStorage.getItem("ms-sound");
-        if (s === "on" || s === "off") document.documentElement.dataset.sound = s;
+        var t = localStorage.getItem("ms-term-theme");
+        if (t && t !== "default") document.documentElement.dataset.theme = t;
       } catch (e) {}
     </script>
-
-    <!-- Fonts are served from /fonts (see css/fonts.css) -->
-    <link rel="stylesheet" href="css/fonts.css" />
-    <link rel="stylesheet" href="css/base.css" />
-    <link rel="stylesheet" href="css/components.css" />
-
-    <script src="js/sound.js" defer></script>
-    <script src="js/typer.js" defer></script>
-    <script src="js/theme.js" defer></script>
-    <script src="js/transition.js" defer></script>
-    <script src="js/menu.js" defer></script>
-    <script src="js/terminal.js" defer></script>
-    <script src="js/main.js" defer></script>
+    <!-- Absolute paths: this page is served for missing addresses at any depth -->
+    <link rel="stylesheet" href="/css/fonts.css" />
+    <link rel="stylesheet" href="/css/terminal.css" />
   </head>
 
-  <body data-page="404">
-    <a class="skip-link" href="#main">Skip to content</a>
+  <body>
+    <div class="term">
+      <header class="titlebar">
+        <span class="titlebar__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="titlebar__title">visitor@shafick: ~</span>
+        <span></span>
+      </header>
 
-    <main class="page" id="main">
-      <p class="page__path error__cmd" aria-hidden="true">~/shafick $ <span data-missing-path>open page</span></p>
-      <h1 class="page__title" data-type>Command not found</h1>
+      <main class="screen">
+        <h1 class="sr-only">Page not found</h1>
+        <div class="cmdline"><span class="ps1"><span class="ps1__user">visitor@shafick</span>:<span class="ps1__path">~</span>$ </span>cd <span id="missing">this-page</span></div>
+        <div class="out err">bash: cd: <span id="missing-2">this-page</span>: No such file or directory</div>
+        <div class="out dim" style="margin-top: 12px">There's nothing at this address. It may have moved, or the link has a typo.</div>
+        <div class="cmdline"><span class="ps1"><span class="ps1__user">visitor@shafick</span>:<span class="ps1__path">~</span>$ </span><a href="/">cd ~</a></div>
+      </main>
 
-      <div class="prose" data-reveal>
-        <p>There's no page at this address. It may have moved, or the link has a typo.</p>
-        <p><a href="index.html">Go to the home page</a> or pick a page from the menu.</p>
-      </div>
-    </main>
+      <footer class="statusbar">
+        <span class="statusbar__session">[shafick]</span>
+        <span class="statusbar__windows"></span>
+      </footer>
+    </div>
 
     <script>
-      document.querySelector("[data-missing-path]").textContent = "open " + location.pathname;
+      var path = decodeURIComponent(location.pathname);
+      document.getElementById("missing").textContent = path;
+      document.getElementById("missing-2").textContent = path;
     </script>
-
-    <!-- Corner name, top-right icons and menu: shared, see js/layout.js -->
-    <script src="js/layout.js"></script>
   </body>
 </html>
