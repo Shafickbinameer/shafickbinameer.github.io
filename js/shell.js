@@ -916,9 +916,24 @@
       run() {
         const P = window.Toys && window.Toys.pets;
         if (!P || !P.tilt) return err("tilt: the pets aren't here.");
-        const done = () => out("Tilt is on. Tip your phone and the pets slide to the low side.");
+        // The angle right now, kept up to date for a while
+        const live = () => {
+          const { slides } = P.tilt.reading();
+          const row = out("");
+          const show = () => {
+            const r = P.tilt.reading();
+            const side = r.degrees > 0 ? "right side down" : "left side down";
+            const text = Math.abs(r.degrees) < 2 ? "Tilt is on. Level right now: tip it sideways." : `Tilt is on: ${Math.abs(r.degrees)}° ${side}.`;
+            row.replaceChildren(document.createTextNode(text)); // fresh text: the typing animation keeps hold of the old
+          };
+          show();
+          const timer = setInterval(show, 200);
+          setTimeout(() => clearInterval(timer), 20000);
+          out(span(`Bao slides once it's tipped past ${slides.panda}°, Mochi past ${slides.cat}°.`, "dim"));
+          return true;
+        };
         const state = P.tilt.state();
-        if (state === "on") return done();
+        if (state === "on") return live();
         if (state === "ask") {
           // iPhones ask first, and only straight after a tap: try now (Enter
           // counts), and leave a button in case it was too late
@@ -929,10 +944,15 @@
             P.tilt.ask().then((ok) => {
               if (!ok) return;
               row.remove();
-              done();
+              live();
             });
           allow.addEventListener("click", ask);
           ask();
+          return true;
+        }
+        if (window.matchMedia("(pointer: coarse)").matches) {
+          out("No readings from this phone's tilt sensor yet. Reload the page and tip it again.");
+          out(span("If it stays like this, this browser isn't sharing the sensor with web pages.", "dim"));
           return true;
         }
         out("This screen can't feel tilt, but you can shove the window: drag it fast and stop dead, and the pets keep going.");

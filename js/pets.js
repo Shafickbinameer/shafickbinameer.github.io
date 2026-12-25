@@ -425,22 +425,39 @@
      ======================================================================== */
 
   // Which way the screen is tipped: -1 (left side down) to 1 (right side
-  // down), from the phone's tilt sensor where there is one
-  const tilt = { x: 0, target: 0, live: false, granted: false };
+  // down), from the phone's sensors where it has them
+  const tilt = { x: 0, target: 0, live: false, granted: false, source: "" };
 
-  window.addEventListener("deviceorientation", (e) => {
-    if (e.beta == null || e.gamma == null) return; // computers send one empty reading
-    tilt.live = true;
-    // Which way is up, in the phone's own axes (x to its right, y to its top)
-    const b = (e.beta * Math.PI) / 180;
-    const g = (e.gamma * Math.PI) / 180;
-    const upX = -Math.cos(b) * Math.sin(g);
-    const upY = Math.sin(b);
-    // ...and along the screen, which turns with the phone
+  // From which way is up in the phone's own axes (x to its right, y to its
+  // top), how far the screen is tipped sideways; the screen turns with the
+  // phone, so its sideways is one of the phone's axes or the other
+  function sideways(upX, upY) {
     const turned = screen.orientation ? screen.orientation.angle : window.orientation || 0;
     const a = ((turned % 360) + 360) % 360;
     const upRight = a === 90 ? -upY : a === 180 ? -upX : a === 270 ? upY : upX;
-    tilt.target = clamp(-upRight, -1, 1); // eased in each frame (see trackMotion)
+    return clamp(-upRight, -1, 1);
+  }
+
+  window.addEventListener("deviceorientation", (e) => {
+    if (e.beta == null || e.gamma == null) return; // computers, and phones without a gyroscope, send empty readings
+    const b = (e.beta * Math.PI) / 180;
+    const g = (e.gamma * Math.PI) / 180;
+    tilt.live = true;
+    tilt.source = "orientation";
+    tilt.target = sideways(-Math.cos(b) * Math.sin(g), Math.sin(b)); // eased in each frame (see trackMotion)
+  });
+
+  // Every phone has an accelerometer, and held still it measures which way
+  // is up: used when the orientation readings are empty
+  window.addEventListener("devicemotion", (e) => {
+    if (tilt.source === "orientation") return;
+    const m = e.accelerationIncludingGravity;
+    if (!m || m.x == null || m.y == null) return;
+    const len = Math.hypot(m.x, m.y, m.z || 0);
+    if (len < 4) return; // thrown in the air, or no reading
+    tilt.live = true;
+    tilt.source = "motion";
+    tilt.target = sideways(m.x / len, m.y / len);
   });
 
   const touchy = window.matchMedia("(pointer: coarse)").matches || navigator.maxTouchPoints > 0;
@@ -457,6 +474,23 @@
     if (tilt.granted) await new Promise((r) => setTimeout(r, 500)); // the first reading
     return tilt.live;
   }
+
+  let askedOnTap = false;
+  const askOnTap = () => {
+    if (askedOnTap || tiltState() !== "ask") return;
+    askedOnTap = true;
+    askTilt();
+  };
+  window.addEventListener("touchend", askOnTap, true);
+  window.addEventListener("click", askOnTap, true);
+
+  // What the sensors say now, for the tilt command
+  const tiltReading = () => ({
+    state: tiltState(),
+    source: tilt.source,
+    degrees: Math.round((Math.asin(tilt.x) * 180) / Math.PI),
+    slides: Object.fromEntries(all().map((p) => [p.kind, Math.round((Math.asin(p.sp.grip.slope) * 180) / Math.PI)])),
+  });
 
   function tiltState() {
     if (tilt.live) return "on";
@@ -1453,6 +1487,6 @@
       const pet = find(name);
       return pet ? feed(pet) : false;
     },
-    tilt: { state: tiltState, ask: askTilt },
+    tilt: { state: tiltState, ask: askTilt, reading: tiltReading },
   };
 })();
