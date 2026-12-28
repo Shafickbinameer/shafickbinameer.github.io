@@ -4,8 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Mohammed Shafick</title>
-    <meta name="description" content="Mohammed Shafick, software developer. A portfolio you browse like a bash terminal: projects, background and contact details." />
-    <meta name="theme-color" content="#0f1011" />
+    <meta name="description" content="Mohammed Shafick, software developer. A portfolio you explore like an old 90s desktop computer: projects, background and contact details." />
+    <meta name="theme-color" content="#008080" />
     <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
     <link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-192.png" />
     <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
@@ -15,7 +15,7 @@
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Mohammed Shafick" />
     <meta property="og:title" content="Mohammed Shafick" />
-    <meta property="og:description" content="Mohammed Shafick, software developer. A portfolio you browse like a bash terminal." />
+    <meta property="og:description" content="Mohammed Shafick, software developer. A portfolio you explore like an old 90s desktop computer." />
     <meta property="og:url" content="https://shafickbinameer.github.io/" />
     <meta property="og:image" content="https://shafickbinameer.github.io/assets/social-preview.jpg" />
     <meta property="og:image:type" content="image/jpeg" />
@@ -24,252 +24,258 @@
     <meta property="og:image:alt" content="Shafick.dev in cream letters on a textured orange background" />
     <meta name="twitter:card" content="summary_large_image" />
 
-    <!-- Terminal colour before any CSS loads, so the screen never flashes white -->
+    <!-- Black before any CSS loads: every visit opens on the start-up screen -->
     <style>
-      html { background: #0f1011; }
-      html[data-theme="paper"] { background: #f1ebdf; }
-      html[data-theme="amber"] { background: #120c03; }
-      html[data-theme="green"] { background: #030b05; }
+      html { background: #000; }
     </style>
 
     <script>
-      document.documentElement.classList.add("js");
+      document.documentElement.classList.add("js", "is-overlay");
       try {
-        var t = localStorage.getItem("ms-term-theme");
-        if (t) document.documentElement.dataset.theme = t;
-        var s = localStorage.getItem("ms-sound");
-        if (s === "on" || s === "off") document.documentElement.dataset.sound = s;
-        var p = JSON.parse(localStorage.getItem("ms-pets") || "{}") || {};
-        if (p.panda !== false || p.cat !== false) document.documentElement.classList.add("has-pets");
+        var c = localStorage.getItem("ms-desk-color");
+        if (c && /^#[0-9a-f]{6}$/i.test(c)) document.documentElement.style.setProperty("--desk", c);
+        if (localStorage.getItem("ms-crt") !== "off") document.documentElement.classList.add("crt");
       } catch (e) {
-        document.documentElement.classList.add("has-pets");
+        document.documentElement.classList.add("crt");
       }
     </script>
 
     <!-- Fonts are served from /fonts (see css/fonts.css) -->
     <link rel="stylesheet" href="css/fonts.css" />
-    <link rel="stylesheet" href="css/terminal.css" />
+    <link rel="stylesheet" href="css/desk.css" />
 
-    <script src="js/sound.js" defer></script>
-    <script src="js/toys.js" defer></script>
-    <script src="js/pet-art.js" defer></script>
-    <script src="js/pets.js" defer></script>
-    <script src="js/shell.js" defer></script>
+    <script src="js/saver.js" defer></script>
+    <script src="js/sites.js" defer></script>
+    <script src="js/desk.js" defer></script>
   </head>
 
   <body>
-    <!-- What's behind the terminal: you see it when you minimize or close it -->
-    <div class="desktop" id="desktop" inert>
-      <div class="desktop__msg" id="desktop-msg" role="status"></div>
-      <nav class="dock" aria-label="Dock">
-        <button type="button" class="dock__icon" id="dock-term" data-running="true" aria-label="Terminal">
-          <span aria-hidden="true">&gt;_</span>
-        </button>
-      </nav>
-    </div>
+    <h1 class="sr-only">Mohammed Shafick, software developer</h1>
 
-    <div class="term" id="term">
-      <header class="titlebar" id="titlebar">
-        <span class="titlebar__dots">
-          <button type="button" class="wbtn wbtn--close" data-window="close" aria-label="Close terminal"><span aria-hidden="true">×</span></button>
-          <button type="button" class="wbtn wbtn--min" data-window="minimize" aria-label="Minimize terminal"><span aria-hidden="true">−</span></button>
-          <button type="button" class="wbtn wbtn--max" data-window="maximize" aria-label="Maximize terminal" aria-pressed="false"><span aria-hidden="true">+</span></button>
-        </span>
-        <span class="titlebar__title" id="title">visitor@shafick: ~</span>
-        <span class="titlebar__hint">type <b>help</b></span>
-      </header>
+    <!-- The screen: everything happens in here (js/desk.js) -->
+    <div class="screen" id="screen">
+      <!-- The desktop: icons open things (double-click, or tap on a phone) and
+           can be dragged about; right-click for its menu -->
+      <div class="desktop" id="desktop">
+        <ul class="icons" aria-label="Desktop">
+          <li><button type="button" class="icon" data-open="about.txt"><span class="ico ico--doc" aria-hidden="true"></span><span class="icon__label">about.txt</span></button></li>
+          <li><button type="button" class="icon" data-open="projects"><span class="ico ico--folder" aria-hidden="true"></span><span class="icon__label">projects</span></button></li>
+          <li><button type="button" class="icon" data-open="contact.txt"><span class="ico ico--mail" aria-hidden="true"></span><span class="icon__label">contact.txt</span></button></li>
+          <li><button type="button" class="icon" data-app="browser"><span class="ico ico--globe" aria-hidden="true"></span><span class="icon__label">Internet</span></button></li>
+        </ul>
+      </div>
 
-      <main class="screen" id="screen">
-        <h1 class="sr-only">Mohammed Shafick, software developer</h1>
-        <div class="log" id="log" role="log" aria-live="polite" aria-label="Terminal output"></div>
-        <!-- Kept on one line on purpose: spaces between these tags would show -->
-        <form class="input-line" id="form" hidden><label class="ps1" for="cmd" id="ps1"></label><span class="typed" aria-hidden="true"><span id="before"></span><span class="caret" id="caret">&nbsp;</span><span id="after"></span></span><input class="input" id="cmd" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-label="Type a command" /></form>
+      <!-- Open windows go here (js/desk.js) -->
+      <div class="windows" id="windows"></div>
 
-        <!--
-          The filesystem. Each element with data-path is a file in the visitor's
-          home folder; folders are made from the paths. Edit the text here and
-          the terminal shows it. Without JavaScript these show as plain output.
-
-          README.md files under projects/ also carry data-year, data-status and
-          data-desc for the "projects" list.
-        -->
-        <div class="fs" id="fs">
-
-          <article data-path=".motd">
-<pre class="banner" aria-hidden="true"> ____  _            __ _      _
-/ ___|| |__   __ _ / _(_) ___| | __
-\___ \| '_ \ / _` | |_| |/ __| |/ /
- ___) | | | | (_| |  _| | (__|   &lt;
-|____/|_| |_|\__,_|_| |_|\___|_|\_\</pre>
-            <p><b>Mohammed Shafick A</b> <span class="dim">·</span> software developer</p>
-            <p>I build things that some people actually use. Sadly, most have no idea why I built them. They call me a developer, not an engineer. Even my job title got downgraded in production.</p>
-            <p class="dim">note: don't forget to see my stupid projects</p>
-          </article>
-
-          <article data-path="about.txt">
-            <p>I'm Mohammed Shafick, a software developer driven by curiosity and a desire to understand what actually happens behind the scenes.</p>
-            <p>For me, development isn't just about writing code that works. It's about understanding why it works, how different pieces fit together, and what happens beneath the surface. I enjoy exploring the internals of systems, solving challenging problems, experimenting with ideas, and turning concepts into practical solutions.</p>
-            <p>I'm constantly learning, questioning assumptions, and looking beyond the obvious to understand the engineering behind the software we use every day. Whether I'm debugging a complex issue, exploring a new technology, or building something from scratch, I believe there's always more to understand.</p>
-            <p>I'm not someone who claims to know everything. I'm a developer who keeps asking questions, breaking things, learning from mistakes, and building better solutions along the way.</p>
-            <p>For me, coding is more than writing instructions for a machine. It's about understanding the system, solving the problem, and knowing why the solution works.</p>
-            <dl>
-              <dt>languages</dt><dd>PHP, JavaScript, Dart</dd>
-              <dt>frameworks</dt><dd>React, Vue.js, Next.js, NestJS, Express, Laravel</dd>
-              <dt>tools</dt><dd>Git, VS Code, Postman, Docker</dd>
-              <dt>currently</dt><dd>Software developer at BlueWhyte</dd>
-            </dl>
-          </article>
-
-          <article data-path="contact.txt">
-            <p>Email is the fastest way to reach me. I usually reply within a couple of days.</p>
-            <dl>
-              <dt>email</dt><dd><a href="mailto:shafickbinameer@gmail.com">shafickbinameer@gmail.com</a></dd>
-              <dt>github</dt><dd><a href="https://github.com/Shafickbinameer">github.com/Shafickbinameer</a></dd>
-              <dt>linkedin</dt><dd><a href="https://www.linkedin.com/in/mohammed-shafick">linkedin.com/in/mohammed-shafick</a></dd>
-              <dt>npm</dt><dd><a href="https://www.npmjs.com/~shafick">npmjs.com/~shafick</a></dd>
-            </dl>
-          </article>
-
-          <!-- report-studio -->
-          <article data-path="projects/report-studio/README.md" data-year="2026" data-status="public" data-desc="npm package for paginated reports">
-            <h1>report-studio</h1>
-            <p>An npm package for paginated reports. You draw a report once in a visual designer in the browser, it is saved as plain JSON, and your app feeds it data at runtime to get a page-by-page viewer with zoom, search, print and CSV export. No framework and no runtime dependencies; React components are included for apps that want them.</p>
-            <dl>
-              <dt>year</dt><dd>2026</dd>
-              <dt>status</dt><dd>public open source, MIT licence</dd>
-              <dt>role</dt><dd>author and maintainer</dd>
-              <dt>stack</dt><dd>javascript, node, react, vitest</dd>
-              <dt>links</dt><dd><a href="https://www.npmjs.com/package/report-studio">npm</a>, <a href="https://report-studio-docs.vercel.app">docs</a>, <a href="https://github.com/Shafickbinameer/report-studio">code on github</a></dd>
-            </dl>
-            <h2>Why I built it</h2>
-            <p>Business apps always end up needing printable reports: invoices, statements, sales summaries. The usual answer is a heavy reporting server or hand-written print CSS that breaks the moment a table runs onto a second page. I wanted the classic report designer workflow, with bands, groups and totals, as a small library that runs in any web app.</p>
-            <h2>How it works</h2>
-            <ul>
-              <li>One command, <code>npx report-studio design</code>, starts the designer on a local server that reads and writes report files in your project.</li>
-              <li>Reports are built from bands (page header, group header, detail, group footer, report footer, page footer), with text, tables, images, boxes and lines placed on them.</li>
-              <li>Placeholders like <code>{customer.name}</code>, <code>{sum(sales.amount)}</code> and <code>Page {page} of {totalPages}</code> are filled in from your data at runtime.</li>
-              <li>Saving a report also writes a sample data file built from the layout, so it shows exactly what shape of data your app has to supply.</li>
-              <li>At runtime, <code>buildPages(layout, data)</code> paginates the report and <code>createViewer()</code> mounts the viewer. The renderer is plain DOM, so it works with or without React.</li>
-              <li>The designer can also be mounted inside your own app, saving through your API, so users can build their own reports.</li>
-            </ul>
-            <h2>What was hard</h2>
-            <p>The engine. Turning a layout and a pile of data into pages sounds simple until the rows don't fit: a table has to split cleanly across pages and repeat its header, and a second table below it has to move down by however far the first one really ran. Totals have to know which group and which dataset they belong to, and <code>{totalPages}</code> can't be known until every page has been laid out.</p>
-            <p>So the engine runs as a pipeline of small stages, each with one job: resolve the placeholders, group the rows, measure every band, then paginate and fill in page numbers last. Keeping the stages separate made each one testable on its own, and a test suite of over 40 files keeps them honest.</p>
-          </article>
-          <figure data-path="projects/report-studio/screenshots/viewer.jpg">
-            <img src="assets/projects/report-studio/viewer.jpg" width="1440" height="900" loading="lazy" decoding="async" alt="The report viewer showing page 1 of 2 of a Northwind Traders sales summary, with sales grouped by region, order counts and subtotals, and search, zoom, print and export controls at the top" />
-            <figcaption>The same report in the viewer, filled with data: grouped by region, with counts, subtotals and page numbers.</figcaption>
-          </figure>
-          <figure data-path="projects/report-studio/screenshots/designer-table.jpg">
-            <img src="assets/projects/report-studio/designer-table.jpg" width="1440" height="900" loading="lazy" decoding="async" alt="The designer with the sales table selected: five columns on an A4 page, and the properties panel showing dataset 'sales', group by 'region', row height and header settings" />
-            <figcaption>A table reads one dataset from your data, here "sales", grouped by region, and splits across pages by itself.</figcaption>
-          </figure>
-          <figure data-path="projects/report-studio/screenshots/designer-text.jpg">
-            <img src="assets/projects/report-studio/designer-text.jpg" width="1440" height="900" loading="lazy" decoding="async" alt="The designer with the company name text selected: its value is the placeholder {company.name}, with position, font, size, weight, alignment and colour in the panel" />
-            <figcaption>Text can mix plain words with placeholders like {company.name}, filled in from your data.</figcaption>
-          </figure>
-          <figure data-path="projects/report-studio/screenshots/designer-image.jpg">
-            <img src="assets/projects/report-studio/designer-image.jpg" width="1440" height="900" loading="lazy" decoding="async" alt="The designer with the logo image selected: the panel shows the stored picture with Replace and Remove, a From data path, Fit, a description for screen readers, and its size" />
-            <figcaption>An image is stored in the layout, or read from your data so each customer gets their own logo.</figcaption>
-          </figure>
-          <figure data-path="projects/report-studio/screenshots/designer-box.jpg">
-            <img src="assets/projects/report-studio/designer-box.jpg" width="1440" height="900" loading="lazy" decoding="async" alt="The designer with the box behind the group header selected: the panel shows its position, border style, width, colour and corner radius, and its background fill" />
-            <figcaption>A box draws an outline and a fill, here the shaded strip behind each group heading.</figcaption>
-          </figure>
-          <figure data-path="projects/report-studio/screenshots/designer-line.jpg">
-            <img src="assets/projects/report-studio/designer-line.jpg" width="1440" height="900" loading="lazy" decoding="async" alt="The designer with the rule under the page header selected: the panel shows its direction, thickness, style and colour" />
-            <figcaption>A line is a rule across the page, with its own thickness, style and colour.</figcaption>
-          </figure>
-          <figure data-path="projects/report-studio/screenshots/docs.jpg">
-            <img src="assets/projects/report-studio/docs.jpg" width="1440" height="900" loading="lazy" decoding="async" alt="The Report Studio docs home page in a dark theme: the headline 'Paginated reports, drawn once and run anywhere.', a short description, the npm install command and Get started and Read the docs buttons" />
-            <figcaption>The docs site, with a quick start and the full API.</figcaption>
-          </figure>
-
-          <!-- bmh-learning-portfolio -->
-          <article data-path="projects/bmh-learning-portfolio/README.md" data-year="2025" data-status="private" data-desc="surgical training e-portfolio">
-            <h1>bmh-learning-portfolio</h1>
-            <p>The BMHRCSEd Learning Portfolio: an online e-portfolio for surgical trainees at Baby Memorial Hospital, run with the Royal College of Surgeons of Edinburgh. Trainees record their training, supervisors review and sign it off, and programme directors follow everyone's progress in one place.</p>
-            <dl>
-              <dt>year</dt><dd>2025</dd>
-              <dt>status</dt><dd>private, code not public</dd>
-              <dt>role</dt><dd>front-end development</dd>
-              <dt>stack</dt><dd>laravel, react, vite</dd>
-            </dl>
-            <h2>Why it was built</h2>
-            <p>Surgical training runs on evidence: assessments, logbooks, reflections and supervisor feedback, collected over years and reviewed at each yearly progression check. On paper and in spreadsheets it is hard to see where a trainee stands. This portfolio puts the whole record online, so learning and sign-off happen in the same place.</p>
-            <h2>How it works</h2>
-            <ul>
-              <li>Four roles, each with its own dashboard: trainee, trainer, training programme director and admin.</li>
-              <li>Trainees log workplace-based assessments: case-based discussions, direct observation of procedural skills, procedure-based assessments, clinical evaluations, audits and journal entries.</li>
-              <li>Trainers see the trainees assigned to them, comment on their work and validate submissions.</li>
-              <li>Learning agreements, placements, a surgical logbook and multi-source feedback from a chosen panel of colleagues.</li>
-              <li>It all builds up to the Annual Review of Competence Progression (ARCP), where a panel reviews the year.</li>
-              <li>A Laravel REST API behind a React single-page app. Admins manage hospitals, specialties, programmes, news and batch promotions.</li>
-            </ul>
-          </article>
-          <figure data-path="projects/bmh-learning-portfolio/screenshots/dashboard.jpg">
-            <img src="assets/projects/bmh-learning-portfolio/main.jpg" width="1920" height="1080" loading="lazy" decoding="async" alt="The trainee dashboard: a Work Based Assessment panel listing AOA, CBD, CEX, DOPs, MSF and PBA with red and green counts, beside panels for the current placement and ARCPs" />
-            <figcaption>The trainee dashboard. Green counts are assessments a trainer has validated, red ones are still waiting.</figcaption>
-          </figure>
-          <figure data-path="projects/bmh-learning-portfolio/screenshots/login.jpg">
-            <img src="assets/projects/bmh-learning-portfolio/login.jpg" width="1920" height="1080" loading="lazy" decoding="async" alt="The landing page: a banner of a surgeon using a tablet in a hospital corridor, news cards about the e-portfolio launch, and an 'Enter your space' sign-in form" />
-            <figcaption>The landing page, with news and updates from the admins next to the sign-in form.</figcaption>
-          </figure>
-
-          <!-- portfolio (this site) -->
-          <article data-path="projects/portfolio/README.md" data-year="2026" data-status="public" data-desc="this site, a terminal in your browser">
-            <h1>portfolio</h1>
-            <p>This site. A portfolio you browse like a bash terminal, built by hand with plain HTML, CSS and JavaScript: no framework and no build step.</p>
-            <dl>
-              <dt>year</dt><dd>2026</dd>
-              <dt>role</dt><dd>design and code</dd>
-              <dt>stack</dt><dd>html, css, javascript</dd>
-              <dt>links</dt><dd><a href="https://github.com/Shafickbinameer">code on github</a></dd>
-            </dl>
-            <h2>Why I built it</h2>
-            <p>I wanted a portfolio that feels like the tools I use every day: a terminal, a keyboard, a blinking cursor. The first version was a terminal printed on warm paper. This one is the terminal itself.</p>
-            <h2>How it works</h2>
-            <ul>
-              <li>Every file you can <code>cat</code> is written in the page's own HTML. The shell reads it into a small filesystem, so the content still shows without JavaScript and search engines can read it.</li>
-              <li>Commands are plain JavaScript objects: <code>ls</code>, <code>cd</code>, <code>cat</code>, <code>open</code>, <code>tree</code> and a few hidden extras, with history and Tab completion.</li>
-              <li>Every name in the output can be clicked, so you can get around without knowing a single command.</li>
-              <li>Output types itself out behind a block cursor, and clicked commands type themselves onto the prompt. Any key skips it.</li>
-              <li>The terminal is a window on a little desktop, and its buttons work: green zooms it to fill the screen, yellow minimizes it into the dock, red closes it.</li>
-              <li>Two cartoon pets live on the window: Bao the panda and Mochi the cat. They chase each other, climb, leap, nap and ride along when you drag the window. Throw them, pat them, tip your phone to make them slide, or type <code>pets</code>. A pair of eyes watches your pointer, and a screensaver comes on if you wander off.</li>
-              <li>Typing sounds are made in the browser with the Web Audio API, without any audio files.</li>
-            </ul>
-            <h2>What was hard</h2>
-            <p>Sound had its own catch: browsers only allow it after a visitor's first click or key press, so the site waits for that before it makes a sound.</p>
-          </article>
-          <figure data-path="projects/portfolio/v1/home.jpg">
-            <img src="assets/projects/portfolio/home.jpg" width="1440" height="900" loading="lazy" decoding="async" alt="The first version's home page: the name Mohammed Shafick in large condensed monospace letters on cream paper, a short tagline below, and the menu in the bottom-right corner" />
-            <figcaption>Version 1: the home page, a terminal printed on cream paper.</figcaption>
-          </figure>
-          <figure data-path="projects/portfolio/v1/terminal.jpg">
-            <img src="assets/projects/portfolio/terminal.jpg" width="1440" height="900" loading="lazy" decoding="async" alt="The first version's terminal window open in the dark theme, listing the pages and social links" />
-            <figcaption>Version 1: the terminal was a small window you opened with the / key.</figcaption>
-          </figure>
-          <figure data-path="projects/portfolio/v1/menu.jpg">
-            <img src="assets/projects/portfolio/menu.jpg" width="1440" height="900" loading="lazy" decoding="async" alt="The first version's projects page with the menu open, showing the hint '# who I am' beside the about item" />
-            <figcaption>Version 1: the keyboard-driven menu.</figcaption>
-          </figure>
-
-        </div>
-      </main>
-
-      <footer class="statusbar" aria-label="Shortcuts">
-        <span class="statusbar__session">[shafick]</span>
-        <nav class="statusbar__windows">
-          <button type="button" class="cmd" data-run="about" data-route="/about">1:about</button>
-          <button type="button" class="cmd" data-run="projects" data-route="/projects">2:projects</button>
-          <button type="button" class="cmd" data-run="contact" data-route="/contact">3:contact</button>
-          <button type="button" class="cmd" data-run="help">4:help</button>
+      <!-- The taskbar: the Start menu, a button for each open window, and a clock -->
+      <footer class="taskbar" id="taskbar">
+        <button type="button" class="start" id="start" aria-expanded="false" aria-controls="start-menu"><span class="ico ico--pc" aria-hidden="true"></span>Start</button>
+        <nav class="start-menu" id="start-menu" aria-label="Start menu" hidden>
+          <span class="start-menu__side" aria-hidden="true">shafick<b>OS</b></span>
+          <ul>
+            <li><button type="button" data-open="about.txt"><span class="ico ico--doc" aria-hidden="true"></span>About me</button></li>
+            <li><button type="button" data-open="projects"><span class="ico ico--folder" aria-hidden="true"></span>Projects</button></li>
+            <li><button type="button" data-open="contact.txt"><span class="ico ico--mail" aria-hidden="true"></span>Contact</button></li>
+            <li><button type="button" data-app="browser"><span class="ico ico--globe" aria-hidden="true"></span>Web Browser</button></li>
+            <li class="start-menu__rule"><button type="button" data-app="display"><span class="ico ico--paint" aria-hidden="true"></span>Display Properties</button></li>
+            <li><button type="button" data-app="saver"><span class="ico ico--pc" aria-hidden="true"></span>Screensaver</button></li>
+            <li><button type="button" data-app="welcome"><span class="ico ico--pc" aria-hidden="true"></span>Welcome</button></li>
+            <li><button type="button" data-app="help"><span class="ico ico--help" aria-hidden="true"></span>Help</button></li>
+            <li class="start-menu__rule"><button type="button" data-app="shutdown"><span class="ico ico--power" aria-hidden="true"></span>Shut Down...</button></li>
+          </ul>
         </nav>
-        <span class="statusbar__right">
-          <button type="button" class="statusbar__sound" data-sound-toggle><span class="sound-label"></span></button>
-          <span class="statusbar__clock" id="clock" aria-hidden="true"></span>
-        </span>
+        <div class="tasks" id="tasks"></div>
+        <div class="tray">
+          <span class="tray__clock" id="clock"></span>
+        </div>
       </footer>
     </div>
+
+    <!--
+      The files. Each element with data-path is a file in My Documents;
+      folders are made from the paths, and names starting with a dot are
+      hidden (.motd is the Welcome text, .help the Help). Edit the text here
+      and the windows show it. Without JavaScript these show as a plain page.
+
+      README.md files under projects/ also carry data-year, data-status and
+      data-desc, shown when you pick the project's folder.
+    -->
+    <main class="fs" id="fs">
+
+      <article data-path=".motd">
+        <h2>Welcome to shafick<b>OS</b></h2>
+        <p><b>Mohammed Shafick A</b> <span class="dim">·</span> software developer</p>
+        <p>I build things that some people actually use. Sadly, most have no idea why I built them. They call me a developer, not an engineer. Even my job title got downgraded in production.</p>
+        <p class="dim">note: don't forget to see my stupid projects</p>
+      </article>
+
+      <article data-path="about.txt">
+        <p>I'm Mohammed Shafick, a software developer driven by curiosity and a desire to understand what actually happens behind the scenes.</p>
+        <p>For me, development isn't just about writing code that works. It's about understanding why it works, how different pieces fit together, and what happens beneath the surface. I enjoy exploring the internals of systems, solving challenging problems, experimenting with ideas, and turning concepts into practical solutions.</p>
+        <p>I'm constantly learning, questioning assumptions, and looking beyond the obvious to understand the engineering behind the software we use every day. Whether I'm debugging a complex issue, exploring a new technology, or building something from scratch, I believe there's always more to understand.</p>
+        <p>I'm not someone who claims to know everything. I'm a developer who keeps asking questions, breaking things, learning from mistakes, and building better solutions along the way.</p>
+        <p>For me, coding is more than writing instructions for a machine. It's about understanding the system, solving the problem, and knowing why the solution works.</p>
+        <dl>
+          <dt>languages</dt><dd>PHP, JavaScript, Dart</dd>
+          <dt>frameworks</dt><dd>React, Vue.js, Next.js, NestJS, Express, Laravel</dd>
+          <dt>tools</dt><dd>Git, VS Code, Postman, Docker</dd>
+          <dt>currently</dt><dd>Software developer at BlueWhyte</dd>
+        </dl>
+      </article>
+
+      <article data-path="contact.txt">
+        <p>Email is the fastest way to reach me. I usually reply within a couple of days.</p>
+        <dl>
+          <dt>email</dt><dd><a href="mailto:shafickbinameer@gmail.com">shafickbinameer@gmail.com</a></dd>
+          <dt>github</dt><dd><a href="https://github.com/Shafickbinameer">github.com/Shafickbinameer</a></dd>
+          <dt>linkedin</dt><dd><a href="https://www.linkedin.com/in/mohammed-shafick">linkedin.com/in/mohammed-shafick</a></dd>
+          <dt>npm</dt><dd><a href="https://www.npmjs.com/~shafick">npmjs.com/~shafick</a></dd>
+        </dl>
+      </article>
+
+      <!-- report-studio -->
+      <article data-path="projects/report-studio/README.md" data-year="2026" data-status="public" data-desc="npm package for paginated reports">
+        <h1>report-studio</h1>
+        <p>An npm package for paginated reports. You draw a report once in a visual designer in the browser, it is saved as plain JSON, and your app feeds it data at runtime to get a page-by-page viewer with zoom, search, print and CSV export. No framework and no runtime dependencies; React components are included for apps that want them.</p>
+        <dl>
+          <dt>year</dt><dd>2026</dd>
+          <dt>status</dt><dd>public open source, MIT licence</dd>
+          <dt>role</dt><dd>author and maintainer</dd>
+          <dt>stack</dt><dd>javascript, node, react, vitest</dd>
+          <dt>links</dt><dd><a href="https://www.npmjs.com/package/report-studio">npm</a>, <a href="https://report-studio-docs.vercel.app">docs</a>, <a href="https://github.com/Shafickbinameer/report-studio">code on github</a></dd>
+        </dl>
+        <h2>Why I built it</h2>
+        <p>Business apps always end up needing printable reports: invoices, statements, sales summaries. The usual answer is a heavy reporting server or hand-written print CSS that breaks the moment a table runs onto a second page. I wanted the classic report designer workflow, with bands, groups and totals, as a small library that runs in any web app.</p>
+        <h2>How it works</h2>
+        <ul>
+          <li>One command, <code>npx report-studio design</code>, starts the designer on a local server that reads and writes report files in your project.</li>
+          <li>Reports are built from bands (page header, group header, detail, group footer, report footer, page footer), with text, tables, images, boxes and lines placed on them.</li>
+          <li>Placeholders like <code>{customer.name}</code>, <code>{sum(sales.amount)}</code> and <code>Page {page} of {totalPages}</code> are filled in from your data at runtime.</li>
+          <li>Saving a report also writes a sample data file built from the layout, so it shows exactly what shape of data your app has to supply.</li>
+          <li>At runtime, <code>buildPages(layout, data)</code> paginates the report and <code>createViewer()</code> mounts the viewer. The renderer is plain DOM, so it works with or without React.</li>
+          <li>The designer can also be mounted inside your own app, saving through your API, so users can build their own reports.</li>
+        </ul>
+        <h2>What was hard</h2>
+        <p>The engine. Turning a layout and a pile of data into pages sounds simple until the rows don't fit: a table has to split cleanly across pages and repeat its header, and a second table below it has to move down by however far the first one really ran. Totals have to know which group and which dataset they belong to, and <code>{totalPages}</code> can't be known until every page has been laid out.</p>
+        <p>So the engine runs as a pipeline of small stages, each with one job: resolve the placeholders, group the rows, measure every band, then paginate and fill in page numbers last. Keeping the stages separate made each one testable on its own, and a test suite of over 40 files keeps them honest.</p>
+      </article>
+      <figure data-path="projects/report-studio/screenshots/viewer.jpg">
+        <img src="assets/projects/report-studio/viewer.jpg" width="1440" height="900" loading="lazy" decoding="async" alt="The report viewer showing page 1 of 2 of a Northwind Traders sales summary, with sales grouped by region, order counts and subtotals, and search, zoom, print and export controls at the top" />
+        <figcaption>The same report in the viewer, filled with data: grouped by region, with counts, subtotals and page numbers.</figcaption>
+      </figure>
+      <figure data-path="projects/report-studio/screenshots/designer-table.jpg">
+        <img src="assets/projects/report-studio/designer-table.jpg" width="1440" height="900" loading="lazy" decoding="async" alt="The designer with the sales table selected: five columns on an A4 page, and the properties panel showing dataset 'sales', group by 'region', row height and header settings" />
+        <figcaption>A table reads one dataset from your data, here "sales", grouped by region, and splits across pages by itself.</figcaption>
+      </figure>
+      <figure data-path="projects/report-studio/screenshots/designer-text.jpg">
+        <img src="assets/projects/report-studio/designer-text.jpg" width="1440" height="900" loading="lazy" decoding="async" alt="The designer with the company name text selected: its value is the placeholder {company.name}, with position, font, size, weight, alignment and colour in the panel" />
+        <figcaption>Text can mix plain words with placeholders like {company.name}, filled in from your data.</figcaption>
+      </figure>
+      <figure data-path="projects/report-studio/screenshots/designer-image.jpg">
+        <img src="assets/projects/report-studio/designer-image.jpg" width="1440" height="900" loading="lazy" decoding="async" alt="The designer with the logo image selected: the panel shows the stored picture with Replace and Remove, a From data path, Fit, a description for screen readers, and its size" />
+        <figcaption>An image is stored in the layout, or read from your data so each customer gets their own logo.</figcaption>
+      </figure>
+      <figure data-path="projects/report-studio/screenshots/designer-box.jpg">
+        <img src="assets/projects/report-studio/designer-box.jpg" width="1440" height="900" loading="lazy" decoding="async" alt="The designer with the box behind the group header selected: the panel shows its position, border style, width, colour and corner radius, and its background fill" />
+        <figcaption>A box draws an outline and a fill, here the shaded strip behind each group heading.</figcaption>
+      </figure>
+      <figure data-path="projects/report-studio/screenshots/designer-line.jpg">
+        <img src="assets/projects/report-studio/designer-line.jpg" width="1440" height="900" loading="lazy" decoding="async" alt="The designer with the rule under the page header selected: the panel shows its direction, thickness, style and colour" />
+        <figcaption>A line is a rule across the page, with its own thickness, style and colour.</figcaption>
+      </figure>
+      <figure data-path="projects/report-studio/screenshots/docs.jpg">
+        <img src="assets/projects/report-studio/docs.jpg" width="1440" height="900" loading="lazy" decoding="async" alt="The Report Studio docs home page in a dark theme: the headline 'Paginated reports, drawn once and run anywhere.', a short description, the npm install command and Get started and Read the docs buttons" />
+        <figcaption>The docs site, with a quick start and the full API.</figcaption>
+      </figure>
+
+      <!-- bmh-learning-portfolio -->
+      <article data-path="projects/bmh-learning-portfolio/README.md" data-year="2025" data-status="private" data-desc="surgical training e-portfolio">
+        <h1>bmh-learning-portfolio</h1>
+        <p>The BMHRCSEd Learning Portfolio: an online e-portfolio for surgical trainees at Baby Memorial Hospital, run with the Royal College of Surgeons of Edinburgh. Trainees record their training, supervisors review and sign it off, and programme directors follow everyone's progress in one place.</p>
+        <dl>
+          <dt>year</dt><dd>2025</dd>
+          <dt>status</dt><dd>private, code not public</dd>
+          <dt>role</dt><dd>front-end development</dd>
+          <dt>stack</dt><dd>laravel, react, vite</dd>
+        </dl>
+        <h2>Why it was built</h2>
+        <p>Surgical training runs on evidence: assessments, logbooks, reflections and supervisor feedback, collected over years and reviewed at each yearly progression check. On paper and in spreadsheets it is hard to see where a trainee stands. This portfolio puts the whole record online, so learning and sign-off happen in the same place.</p>
+        <h2>How it works</h2>
+        <ul>
+          <li>Four roles, each with its own dashboard: trainee, trainer, training programme director and admin.</li>
+          <li>Trainees log workplace-based assessments: case-based discussions, direct observation of procedural skills, procedure-based assessments, clinical evaluations, audits and journal entries.</li>
+          <li>Trainers see the trainees assigned to them, comment on their work and validate submissions.</li>
+          <li>Learning agreements, placements, a surgical logbook and multi-source feedback from a chosen panel of colleagues.</li>
+          <li>It all builds up to the Annual Review of Competence Progression (ARCP), where a panel reviews the year.</li>
+          <li>A Laravel REST API behind a React single-page app. Admins manage hospitals, specialties, programmes, news and batch promotions.</li>
+        </ul>
+      </article>
+      <figure data-path="projects/bmh-learning-portfolio/screenshots/dashboard.jpg">
+        <img src="assets/projects/bmh-learning-portfolio/main.jpg" width="1920" height="1080" loading="lazy" decoding="async" alt="The trainee dashboard: a Work Based Assessment panel listing AOA, CBD, CEX, DOPs, MSF and PBA with red and green counts, beside panels for the current placement and ARCPs" />
+        <figcaption>The trainee dashboard. Green counts are assessments a trainer has validated, red ones are still waiting.</figcaption>
+      </figure>
+      <figure data-path="projects/bmh-learning-portfolio/screenshots/login.jpg">
+        <img src="assets/projects/bmh-learning-portfolio/login.jpg" width="1920" height="1080" loading="lazy" decoding="async" alt="The landing page: a banner of a surgeon using a tablet in a hospital corridor, news cards about the e-portfolio launch, and an 'Enter your space' sign-in form" />
+        <figcaption>The landing page, with news and updates from the admins next to the sign-in form.</figcaption>
+      </figure>
+
+      <!-- portfolio (this site) -->
+      <article data-path="projects/portfolio/README.md" data-year="2026" data-status="public" data-desc="this site, an old desktop in your browser">
+        <h1>portfolio</h1>
+        <p>This site. A portfolio you explore like an old 90s desktop computer, built by hand with plain HTML, CSS and JavaScript: no framework and no build step.</p>
+        <dl>
+          <dt>year</dt><dd>2026</dd>
+          <dt>role</dt><dd>design and code</dd>
+          <dt>stack</dt><dd>html, css, javascript</dd>
+          <dt>links</dt><dd><a href="https://github.com/Shafickbinameer">code on github</a></dd>
+        </dl>
+        <h2>Why I built it</h2>
+        <p>I wanted a portfolio that's fun to poke around in. The first version was a terminal printed on warm paper, the second a terminal you typed into. This one is an old 90s desktop computer: no commands to learn, just icons to double-click.</p>
+        <h2>How it works</h2>
+        <ul>
+          <li>Every file is written in the page's own HTML. The desktop reads it into a small filesystem, so the content still shows without JavaScript and search engines can read it.</li>
+          <li>Opening a file picks the program from its name: folders open as folder windows, text files in Notepad and pictures in a picture viewer.</li>
+          <li>Windows can be dragged, resized, minimized to the taskbar, maximized and closed, and several can be open at once. The address bar follows the window in front, so any window can be shared as a link.</li>
+          <li>Desktop icons can be dragged anywhere; they snap to a grid and stay where you left them. Right-click the desktop to arrange them or change the background.</li>
+          <li>Display Properties has wallpapers drawn in code, your own picture (shrunk and kept in the browser), the desktop colour and an old-monitor CRT effect.</li>
+          <li>Links to other websites open in a little web browser window, with Back, Forward and an address bar. Sites that refuse to be shown inside another page get a button to open a real tab instead.</li>
+          <li>Five screensavers drawn on a canvas, in the spirit of the old ones: Starfield, Bouncing Lines, Flying Icons (the desktop's own icons), Marquee with your own words, and Code Rain. Display Properties picks one, sets the wait and shows it running in a little monitor.</li>
+          <li>Links to GitHub and npm open as pages built from their public data, since neither site lets itself be shown inside another page; LinkedIn, which lets other sites do neither, opens as my profile made from the files on this computer.</li>
+          <li>The Start menu also has help and a shut down screen.</li>
+          <li>No framework and no build step: plain HTML, CSS and JavaScript. The icons are tiny SVG drawings.</li>
+        </ul>
+        <h2>What was hard</h2>
+        <p>Making windows behave like windows: several open at once, each with its own taskbar button, stacking in the right order, remembering where you put them, and the address bar following whichever one is in front, so any window can be shared as a link. On a phone they all fill the screen and open with one tap.</p>
+      </article>
+      <figure data-path="projects/portfolio/v1/home.jpg">
+        <img src="assets/projects/portfolio/home.jpg" width="1440" height="900" loading="lazy" decoding="async" alt="The first version's home page: the name Mohammed Shafick in large condensed monospace letters on cream paper, a short tagline below, and the menu in the bottom-right corner" />
+        <figcaption>Version 1: the home page, a terminal printed on cream paper.</figcaption>
+      </figure>
+      <figure data-path="projects/portfolio/v1/terminal.jpg">
+        <img src="assets/projects/portfolio/terminal.jpg" width="1440" height="900" loading="lazy" decoding="async" alt="The first version's terminal window open in the dark theme, listing the pages and social links" />
+        <figcaption>Version 1: the terminal was a small window you opened with the / key.</figcaption>
+      </figure>
+      <figure data-path="projects/portfolio/v1/menu.jpg">
+        <img src="assets/projects/portfolio/menu.jpg" width="1440" height="900" loading="lazy" decoding="async" alt="The first version's projects page with the menu open, showing the hint '# who I am' beside the about item" />
+        <figcaption>Version 1: the keyboard-driven menu.</figcaption>
+      </figure>
+
+      <article data-path=".help">
+        <h1>Using this computer</h1>
+        <ul>
+          <li><b>Open things</b> by double-clicking the icons on the desktop or in a folder (one tap on a phone). Or use the <b>Start</b> menu in the corner.</li>
+          <li><b>Folders</b> show what's inside. Use <b>Back</b> and <b>Up</b> to get around, and click a file once to see what it is.</li>
+          <li><b>Pictures</b> open in the viewer. Use <b>Previous</b> and <b>Next</b>, or the arrow keys, to see the rest.</li>
+          <li><b>Windows</b> move when you drag their title bar and resize from the bottom-right corner. The buttons in the corner minimize, maximize and close them; double-click a title bar to maximize. Each open window has a button on the taskbar.</li>
+          <li><b>Icons</b> on the desktop can be dragged wherever you like. Right-click the desktop (or press and hold on a phone) to line them up again.</li>
+          <li><b>Background:</b> right-click the desktop and pick Change Background, or Start, then Display Properties. Choose a wallpaper, your own picture or a colour, and turn the old-monitor scanlines on or off.</li>
+          <li><b>Links</b> to other websites open in the Web Browser window. Ctrl-click one to open it in a real tab instead.</li>
+          <li><b>Screensaver:</b> after a couple of minutes without the mouse or keyboard one starts; any key wakes it. Pick which one, and how long it waits, on the Screen Saver tab of Display Properties.</li>
+          <li><b>Links:</b> the address in your browser follows the window in front, so you can share it.</li>
+        </ul>
+        <p class="dim">Built by hand by Mohammed Shafick, with plain HTML, CSS and JavaScript.</p>
+      </article>
+    </main>
   </body>
 </html>

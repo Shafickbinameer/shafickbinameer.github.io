@@ -3,53 +3,55 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>No such file · Mohammed Shafick</title>
+    <title>File not found · Mohammed Shafick</title>
     <meta name="robots" content="noindex" />
-    <meta name="theme-color" content="#0f1011" />
+    <meta name="theme-color" content="#008080" />
     <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png" />
     <style>
-      html { background: #0f1011; }
-      html[data-theme="paper"] { background: #f1ebdf; }
-      html[data-theme="amber"] { background: #120c03; }
-      html[data-theme="green"] { background: #030b05; }
+      html { background: #008080; }
     </style>
     <script>
+      document.documentElement.classList.add("js");
       try {
-        var t = localStorage.getItem("ms-term-theme");
-        if (t && t !== "default") document.documentElement.dataset.theme = t;
+        var c = localStorage.getItem("ms-desk-color");
+        if (c && /^#[0-9a-f]{6}$/i.test(c)) document.documentElement.style.setProperty("--desk", c);
+        if (localStorage.getItem("ms-crt") !== "off") document.documentElement.classList.add("crt");
       } catch (e) {}
     </script>
     <!-- Absolute paths: this page is served for missing addresses at any depth -->
     <link rel="stylesheet" href="/css/fonts.css" />
-    <link rel="stylesheet" href="/css/terminal.css" />
+    <link rel="stylesheet" href="/css/desk.css" />
   </head>
 
   <body>
-    <div class="term">
-      <header class="titlebar">
-        <span class="titlebar__dots" aria-hidden="true"><i></i><i></i><i></i></span>
-        <span class="titlebar__title">visitor@shafick: ~</span>
-        <span></span>
-      </header>
-
-      <main class="screen">
-        <h1 class="sr-only">Page not found</h1>
-        <div class="cmdline"><span class="ps1"><span class="ps1__user">visitor@shafick</span>:<span class="ps1__path">~</span>$ </span>cd <span id="missing">this-page</span></div>
-        <div class="out err">bash: cd: <span id="missing-2">this-page</span>: No such file or directory</div>
-        <div class="out dim" style="margin-top: 12px">There's nothing at this address. It may have moved, or the link has a typo.</div>
-        <div class="cmdline"><span class="ps1"><span class="ps1__user">visitor@shafick</span>:<span class="ps1__path">~</span>$ </span><a href="/">cd ~</a></div>
-      </main>
-
-      <footer class="statusbar">
-        <span class="statusbar__session">[shafick]</span>
-        <span class="statusbar__windows"></span>
-      </footer>
+    <div class="screen">
+      <div class="windows">
+        <section class="win win--error is-active" role="alertdialog" aria-labelledby="error-title" aria-describedby="error-text">
+          <header class="titlebar">
+            <span class="ico ico--folder titlebar__icon" aria-hidden="true"></span>
+            <span class="titlebar__title" id="error-title">File Not Found</span>
+            <span class="titlebar__btns">
+              <a class="wbtn wbtn--close" href="/" aria-label="Close"><span aria-hidden="true"></span></a>
+            </span>
+          </header>
+          <div class="win__body">
+            <div class="error">
+              <span class="error__icon" aria-hidden="true">×</span>
+              <div id="error-text">
+                <h1>Cannot find '<span id="missing">this page</span>'.</h1>
+                <p>There's nothing at this address. It may have moved, or the link has a typo.</p>
+              </div>
+            </div>
+            <div class="dialog__buttons">
+              <a class="btn btn--default" href="/">OK</a>
+            </div>
+          </div>
+        </section>
+      </div>
     </div>
 
     <script>
-      var path = decodeURIComponent(location.pathname);
-      document.getElementById("missing").textContent = path;
-      document.getElementById("missing-2").textContent = path;
+      document.getElementById("missing").textContent = decodeURIComponent(location.pathname);
     </script>
   </body>
 </html>
