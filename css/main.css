@@ -854,6 +854,23 @@ html {
   padding-bottom: 0.6rem;
 }
 
+.trap {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.send-btn[disabled] {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.form-status a {
+  color: var(--ink);
+}
+
 .form-foot {
   display: flex;
   flex-wrap: wrap;

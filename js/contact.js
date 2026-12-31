@@ -1,13 +1,19 @@
-// Contact form. The site has no server, so sending checks the fields and
-// then opens the visitor's email app with the message already written and
-// addressed. To receive messages without the email app, post the form to a
-// form service here instead of building the mailto link.
+// Contact form. Checks the fields, then sends the message through
+// FormSubmit (formsubmit.co), which emails it to TO with the visitor's
+// address as reply-to. The very first message triggers an activation email
+// to TO; messages are delivered once that link has been clicked. If the
+// service cannot be reached, the visitor gets a link that opens their own
+// email app with the message already written.
 (() => {
   const form = document.getElementById("contact-form");
   if (!form) return;
 
-  const TO = "shafickbinameer@gmail.com";
+  const TO = "shafickasdev@gmail.com";
+  const ENDPOINT = `https://formsubmit.co/ajax/${TO}`;
+
   const status = form.querySelector(".form-status");
+  const button = form.querySelector(".send-btn");
+  const buttonLabel = button.querySelector("span");
   const fields = {
     name: form.elements.name,
     email: form.elements.email,
@@ -44,8 +50,26 @@
     });
   });
 
-  form.addEventListener("submit", (e) => {
+  const setSending = (sending) => {
+    button.disabled = sending;
+    buttonLabel.textContent = sending ? "Sending…" : "Send message";
+  };
+
+  // Fallback: a link that opens the visitor's email app, message filled in.
+  const mailtoLink = (msg) => {
+    const href = `mailto:${TO}?subject=${encodeURIComponent(msg.subject)}&body=${encodeURIComponent(
+      `${msg.message}\n\n${msg.name}\n${msg.email}`
+    )}`;
+    const a = document.createElement("a");
+    a.href = href;
+    a.textContent = "open your email app with it";
+    return a;
+  };
+
+  form.addEventListener("submit", async (e) => {
     e.preventDefault();
+    if (button.disabled) return;
+
     const bad = Object.keys(fields).filter((key) => !validate(key));
     if (bad.length) {
       status.textContent = "";
@@ -53,12 +77,39 @@
       return;
     }
 
-    const name = fields.name.value.trim();
-    const email = fields.email.value.trim();
-    const subject = fields.subject.value.trim() || `Hello from ${name}`;
-    const body = `${fields.message.value.trim()}\n\n${name}\n${email}`;
+    const msg = {
+      name: fields.name.value.trim(),
+      email: fields.email.value.trim(),
+      subject: fields.subject.value.trim() || `Hello from ${fields.name.value.trim()}`,
+      message: fields.message.value.trim(),
+    };
 
-    window.location.href = `mailto:${TO}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    status.textContent = `Your email app should open with the message ready to send. If it doesn't, write to ${TO}.`;
+    setSending(true);
+    status.textContent = "Sending your message…";
+
+    try {
+      const res = await fetch(ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({
+          name: msg.name,
+          email: msg.email,
+          message: msg.message,
+          _subject: `Portfolio: ${msg.subject}`,
+          _template: "table",
+          _honey: form.elements._honey.value,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || String(data.success) !== "true") throw new Error(data.message || `HTTP ${res.status}`);
+
+      form.reset();
+      status.textContent = "Thanks, your message is on its way. I usually reply within a couple of days.";
+    } catch (err) {
+      status.textContent = "Sorry, the message couldn't be sent from here. You can ";
+      status.append(mailtoLink(msg), ` instead, or write to ${TO}.`);
+    } finally {
+      setSending(false);
+    }
   });
 })();
