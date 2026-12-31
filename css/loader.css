@@ -1,0 +1,42 @@
+/* Loading screen: "Shafick.dev" fades in letter by letter in the centre,
+   spreads into the word, then flies to the header. Needs main.css. */
+
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: var(--paper);
+}
+
+/* No script, or the intro already played this visit: no loader. */
+html:not(.js) .loader,
+.skip-intro .loader {
+  display: none;
+}
+
+.word {
+  position: relative;
+  margin: 0;
+  font-size: clamp(2.75rem, 17vw, 12rem);
+}
+
+.letters {
+  display: inline-block;
+}
+
+/* Each letter is its own grain-filled box (.ch.ink-text). */
+.ch {
+  will-change: transform, opacity;
+}
+
+/* Hidden until the script plays them in. */
+.letters:not(.is-split),
+.ch {
+  opacity: 0;
+}
+
+.letters.is-done .ch {
+  opacity: 1;
+}

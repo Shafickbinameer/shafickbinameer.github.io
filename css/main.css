@@ -1,0 +1,2004 @@
+/* Site styles: fonts, colours, the page grain and line grid, and every section. */
+
+@font-face {
+  font-family: "Instrument Sans";
+  font-style: normal;
+  font-weight: 400 700;
+  font-stretch: 75% 100%;
+  font-display: block;
+  src: url("../fonts/instrument-sans-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Instrument Sans";
+  font-style: normal;
+  font-weight: 400 700;
+  font-stretch: 75% 100%;
+  font-display: block;
+  src: url("../fonts/instrument-sans-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Martian Mono";
+  font-style: normal;
+  font-weight: 100 800;
+  font-stretch: 75% 112.5%;
+  font-display: swap;
+  src: url("../fonts/martian-mono-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Martian Mono";
+  font-style: normal;
+  font-weight: 100 800;
+  font-stretch: 75% 112.5%;
+  font-display: swap;
+  src: url("../fonts/martian-mono-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@media (min-resolution: 2dppx) {
+  :root:root { /* doubled to beat the main :root block below */
+    --rule: 0.5px; /* one device pixel: a true hairline */
+  }
+}
+
+:root {
+  --paper: #ffffff;
+  --ink: #c2381a; /* the logo's vermilion */
+  --text: #161412; /* near-black for UI text */
+  /* Line-grid frame: hatched gutters around a white sheet, ruled with
+     hairlines that run edge to edge. */
+  --gutter: clamp(1rem, 3vw, 2.5rem); /* hatched margin on the sides and top */
+  --header-h: 64px;
+  --pad: clamp(1rem, 2.4vw, 1.75rem); /* inside the sheet, from the lines */
+  --rule: 1px; /* 0.5px on sharp screens, below */
+  --rule-color: rgb(22 20 18 / 0.12);
+  --hatch-color: rgb(22 20 18 / 0.09);
+  /* Film grain as transparent speckles (no blend modes needed):
+     fractal noise whose brightness becomes the alpha of a flat colour.
+     Dark specks for the white page; deep vermilion specks for the letters,
+     so their grain stays in the text colour. */
+  --grain-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  2.4 0 0 0 -1.05'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --grain-ink: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5  0 0 0 0 .13  0 0 0 0 .05  2.4 0 0 0 -1.05'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  background: var(--paper);
+  color: var(--text);
+  font-family: "Instrument Sans", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---- Page grain -------------------------------------------------------
+   One layer over everything (loader included), so the grain never jumps
+   when the loader hands over to the page. It jitters like live film. */
+
+body::after {
+  content: "";
+  position: fixed;
+  inset: -50%;
+  z-index: 1000;
+  background: var(--grain-dark);
+  opacity: 0.05;
+  pointer-events: none;
+  animation: grain 0.6s steps(1) infinite;
+}
+
+@keyframes grain {
+  0% { transform: translate(0, 0); }
+  17% { transform: translate(-6%, 4%); }
+  33% { transform: translate(5%, -7%); }
+  50% { transform: translate(-3%, -4%); }
+  67% { transform: translate(7%, 3%); }
+  83% { transform: translate(-5%, 6%); }
+}
+
+/* ---- Grain-filled text -------------------------------------------------
+   Vermilion with deep vermilion specks, clipped to the glyphs, like the logo. */
+
+.ink-text {
+  display: inline-block;
+  color: transparent;
+  background-image: var(--grain-ink), linear-gradient(var(--ink), var(--ink));
+  background-size: 220px 220px, 100% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  /* The clipped background only paints inside the box, so give glyphs that
+     overhang it (v, f) room, and take the room back so spacing is unchanged. */
+  padding: 0.05em 0.08em 0.15em;
+  margin: -0.05em -0.08em -0.15em;
+  animation: grain-text 0.6s steps(1) infinite;
+}
+
+@keyframes grain-text {
+  0% { background-position: 0 0, 0 0; }
+  33% { background-position: -70px 40px, 0 0; }
+  67% { background-position: 50px -90px, 0 0; }
+}
+
+/* The wordmark: same type settings wherever it appears, sized by font-size,
+   so the loader's big word scales exactly onto the header's small one. */
+.wordmark {
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* ---- Frame -------------------------------------------------------------
+   The body is hatched with 40° lines; the white sheet sits on top of it,
+   inset by the gutter on the left, right and top, so only the gutters show
+   the hatching. The sheet's sides are the two vertical lines. */
+
+body {
+  background-color: var(--paper);
+  /* 140deg gradient = stripes rising at 40° from horizontal. */
+  background-image: repeating-linear-gradient(
+    140deg,
+    var(--hatch-color) 0 1px,
+    transparent 1px 9px
+  );
+  background-attachment: fixed;
+}
+
+.sheet {
+  position: relative;
+  margin: var(--gutter) var(--gutter) 0;
+  background: var(--paper);
+  /* Lets the hero read the projects panel's scroll timeline (see Stack). */
+  timeline-scope: --panel;
+}
+
+/* The hatched strip above the header, fixed, so content scrolling up under
+   the header never shows through it. Same hatch, same fixed attachment, so
+   it lines up with the gutters exactly. */
+.top-cap {
+  position: fixed;
+  inset: 0 0 auto;
+  height: var(--gutter);
+  z-index: 55; /* over the header (50), under the page lines (60) */
+  background-color: var(--paper);
+  background-image: repeating-linear-gradient(140deg, var(--hatch-color) 0 1px, transparent 1px 9px);
+  background-attachment: fixed;
+  pointer-events: none;
+}
+
+html {
+  scroll-padding-top: calc(var(--gutter) + var(--header-h));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* Hold the page still while the loader plays. */
+.js:not(.is-ready) {
+  overflow: hidden;
+}
+
+/* The two vertical lines, on the sheet's left and right edges. Fixed to the
+   screen, so they run from the very top to the very bottom, through the
+   hatched top strip too, and stay put when the page scrolls. */
+.sheet::before,
+.sheet::after {
+  content: "";
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  z-index: 60;
+  border-left: var(--rule) solid var(--rule-color);
+  pointer-events: none;
+}
+
+.sheet::before {
+  left: var(--gutter);
+}
+
+.sheet::after {
+  right: var(--gutter);
+}
+
+/* ---- Header ------------------------------------------------------------ */
+
+.site-header {
+  position: relative;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--header-h);
+  padding-inline: var(--pad);
+}
+
+/* .ruled: a line above and below, from one edge of the screen to the
+   other; they reach past the sheet across both gutters. */
+.ruled {
+  position: relative;
+}
+
+.ruled::before,
+.ruled::after {
+  content: "";
+  position: absolute;
+  left: calc(-1 * var(--gutter));
+  right: calc(-1 * var(--gutter));
+  border-top: var(--rule) solid var(--rule-color);
+  pointer-events: none;
+}
+
+.ruled::before {
+  top: 0;
+}
+
+.ruled::after {
+  bottom: 0;
+}
+
+/* ---- Hero: full name, centred, in a narrow hairline box ---------------- */
+
+/* Two rows: the name, a little above the middle, then intro and socials
+   along the bottom. */
+/* ---- Stack ---------------------------------------------------------------
+   The hero is pinned under the header; the panels after it scroll up and
+   stack on top of it, so it never moves while the next page covers it. */
+.hero {
+  position: sticky;
+  top: calc(var(--gutter) + var(--header-h));
+  z-index: 0;
+  height: calc(100vh - var(--gutter) - var(--header-h));
+  height: calc(100svh - var(--gutter) - var(--header-h));
+  display: grid;
+  grid-template-rows: 1fr auto;
+}
+
+.name-band {
+  align-self: center;
+  padding: 2rem var(--pad) clamp(3rem, 12vh, 9rem);
+  text-align: center;
+}
+
+/* .crossbox: a hairline box whose lines run past every corner, so each
+   corner becomes a small cross, like the crossings in the page grid.
+   Set --overshoot for how far the lines run past. */
+.crossbox {
+  --overshoot: 0.75rem;
+  position: relative;
+}
+
+.crossbox::before,
+.crossbox::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+
+/* Top and bottom lines, overshooting left and right. */
+.crossbox::before {
+  inset: 0 calc(-1 * var(--overshoot));
+  border-block: var(--rule) solid var(--rule-color);
+}
+
+/* Left and right lines, overshooting top and bottom. */
+.crossbox::after {
+  inset: calc(-1 * var(--overshoot)) 0;
+  border-inline: var(--rule) solid var(--rule-color);
+}
+
+.full-name {
+  --overshoot: clamp(0.75rem, 2vw, 1.75rem);
+  display: inline-block;
+  margin: 0;
+  padding: 0.32em 0.6em 0.36em;
+  font-size: clamp(2.25rem, 6vw, 6.25rem);
+  font-weight: 500;
+  letter-spacing: -0.06em;
+  line-height: 1;
+  text-wrap: balance;
+}
+
+/* Where the name breaks onto two lines, shrink the box to the longer word
+   so it still hugs the text instead of filling the width. */
+@media (max-width: 40rem) {
+  .full-name {
+    width: min-content;
+  }
+}
+
+/* After the loader, the name rises into place (its lines draw in: see
+   "Lines draw in" below). */
+.js .full-name .ink-text {
+  opacity: 0;
+  transform: translateY(0.25em);
+}
+
+.js.is-ready .full-name .ink-text {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.9s ease 0.15s, transform 0.9s cubic-bezier(.16, 1, .3, 1) 0.15s;
+}
+
+/* ---- Bottom row: intro on the left, socials on the right -------------- */
+
+.hero-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem 2rem;
+  padding: 0 var(--pad) clamp(1.25rem, 3vw, 2.25rem);
+}
+
+/* The intro box sits flush with the sheet: its left side is the page's
+   vertical line, so its top and bottom lines start from that line (no
+   overshoot to the left) and the text lines up with the logo above. */
+.hero-foot {
+  padding-left: 0;
+}
+
+.intro {
+  max-width: calc(36ch + var(--pad) + 1.25rem);
+  padding: 1.1rem 1.25rem 1.2rem var(--pad);
+}
+
+.intro.crossbox::before {
+  left: 0;
+}
+
+.intro.crossbox::after {
+  border-left: 0;
+}
+
+.label {
+  margin: 0 0 0.85rem;
+  font-family: "Martian Mono", ui-monospace, monospace;
+  font-size: 0.6875rem;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgb(22 20 18 / 0.55);
+}
+
+.label .dot {
+  color: var(--ink);
+}
+
+.intro p:last-child {
+  margin: 0;
+  font-size: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+  line-height: 1.5;
+  color: rgb(22 20 18 / 0.8);
+  text-wrap: pretty;
+}
+
+/* Socials: a stack of labelled rows that share their edges, like grid
+   cells. The stack sits flush with the sheet's right side, so its right
+   edge is the page's vertical line, mirroring the intro on the left. */
+.hero-foot {
+  padding-right: 0;
+}
+
+.socials {
+  display: flex;
+  flex-direction: column;
+  min-width: 13.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Outline: a crossbox (see .crossbox) mirrored from the intro: the right
+   side is the page line, so the lines cross only at the two left corners,
+   making an L-shaped cross at each. */
+.socials.crossbox::before {
+  right: 0;
+}
+
+.socials.crossbox::after {
+  border-right: 0;
+}
+
+/* Lines between rows: each row draws a line under itself, except the last,
+   whose bottom is the outline's. Every edge is drawn once. A pseudo-element
+   rather than a border, so it can draw in. */
+.socials li {
+  position: relative;
+}
+
+.socials li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  border-bottom: var(--rule) solid var(--rule-color);
+  pointer-events: none;
+}
+
+.socials a {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  height: 2.75rem;
+  padding: 0 var(--pad) 0 1rem;
+  color: var(--text);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.socials .arrow {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  margin-left: auto;
+  color: rgb(22 20 18 / 0.4);
+  transition: transform 0.3s cubic-bezier(.16, 1, .3, 1), color 0.25s ease;
+}
+
+.socials a:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.socials a:hover .arrow {
+  color: var(--paper);
+  transform: translate(2px, -2px);
+}
+
+.socials a:focus-visible {
+  position: relative;
+  z-index: 1;
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+}
+
+.socials .icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+/* Phones: the stack runs the full width, flush with both page lines. */
+@media (max-width: 40rem) {
+  .socials {
+    flex-basis: 100%;
+  }
+
+  /* Flush with both page lines: no crosses poking into the left gutter. */
+  .socials.crossbox::before {
+    left: 0;
+  }
+
+  .socials.crossbox::after {
+    display: none;
+  }
+
+  .socials a {
+    padding-left: var(--pad);
+  }
+}
+
+/* After the loader, the bottom row's text and icons fade in once their
+   lines have drawn (the lines themselves are not faded). */
+.js .intro > *,
+.js .socials a > * {
+  opacity: 0;
+}
+
+.js.is-ready .intro > *,
+.js.is-ready .socials a > * {
+  opacity: 1;
+  transition: opacity 0.8s ease 1.1s;
+}
+
+/* The header stays at the top while the page scrolls under it. */
+.sheet > .site-header {
+  position: sticky;
+  top: var(--gutter);
+  background: var(--paper);
+}
+
+/* The current section's name, centred in the header. It rises into view
+   once the section docks against the header (main.js). */
+.header-section {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  margin: 0;
+  overflow: hidden;
+  transform: translate(-50%, -50%);
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  pointer-events: none;
+}
+
+.header-section-name {
+  display: block;
+  transform: translateY(110%);
+  transition: transform 0.5s cubic-bezier(.16, 1, .3, 1);
+}
+
+.header-section.is-shown .header-section-name {
+  transform: none;
+}
+
+.brand {
+  font-size: clamp(1.375rem, 1.1rem + 0.9vw, 1.875rem);
+  text-decoration: none;
+  border-radius: 4px;
+}
+
+.menu-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7em;
+  margin: -0.5em -0.6em;
+  padding: 0.5em 0.6em;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+}
+
+/* Three bars; the middle one is shorter and grows on hover. */
+.burger {
+  position: relative;
+  display: block;
+  width: 22px;
+  height: 14px;
+}
+
+.burger span {
+  position: absolute;
+  right: 0;
+  height: 2px;
+  width: 100%;
+  border-radius: 2px;
+  background: currentColor;
+  transition: transform 0.35s cubic-bezier(.65, 0, .35, 1), width 0.35s cubic-bezier(.65, 0, .35, 1),
+    opacity 0.2s ease;
+}
+
+.burger span:nth-child(1) { top: 0; }
+.burger span:nth-child(2) { top: 6px; width: 65%; }
+.burger span:nth-child(3) { top: 12px; }
+
+.menu-btn:hover .burger span:nth-child(2) {
+  width: 100%;
+}
+
+/* Open: bars fold into a cross. */
+.menu-btn[aria-expanded="true"] .burger span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+.menu-btn[aria-expanded="true"] .burger span:nth-child(2) { opacity: 0; }
+.menu-btn[aria-expanded="true"] .burger span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+
+.brand:focus-visible,
+.menu-btn:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+}
+
+/* While the loader runs, the header waits; the loader script reveals it. */
+.js .site-header .brand,
+.js .site-header .menu-btn {
+  opacity: 0;
+}
+
+.js.is-ready .site-header .brand,
+.js.is-ready .site-header .menu-btn {
+  opacity: 1;
+}
+
+.js.is-ready .site-header .menu-btn {
+  transition: opacity 0.6s ease;
+}
+
+/* ---- Panels: pages that stack over the hero ---------------------------- */
+
+/* Each panel is sticky too, so the next one stacks over it. main.js sets
+   --stick-top: under the header if the panel fits the screen, otherwise
+   high enough that its bottom is reached before it pins. */
+.panel {
+  position: sticky;
+  top: var(--stick-top, calc(var(--gutter) + var(--header-h)));
+  z-index: 1;
+  min-height: calc(100vh - var(--gutter) - var(--header-h));
+  min-height: calc(100svh - var(--gutter) - var(--header-h));
+  background: var(--paper);
+  /* A soft edge above, so the panel reads as a sheet laid over the hero. */
+  box-shadow: 0 -28px 56px -28px rgb(22 20 18 / 0.1);
+}
+
+/* Once the panel docks against the header, the header takes over its name
+   (see .header-section); the big title scrolls away with the panel. */
+.panel-head {
+  padding: clamp(1.75rem, 5vh, 3.5rem) var(--pad) clamp(1.25rem, 2.5vw, 2rem);
+  background: var(--paper);
+}
+
+.panel-title {
+  margin: 0;
+  font-size: clamp(2.5rem, 7vw, 6rem);
+  font-weight: 500;
+  letter-spacing: -0.05em;
+  line-height: 0.95;
+}
+
+/* ---- About ------------------------------------------------------------- */
+
+.about-lead {
+  margin: 0;
+  padding: clamp(2rem, 5vw, 4rem) var(--pad);
+  font-size: clamp(1.5rem, 1rem + 2.2vw, 3rem);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+/* Only the text is kept narrow; the paragraph (and its line) runs the full
+   width of the panel. */
+.about-lead > span {
+  display: block;
+  max-width: 30ch;
+}
+
+/* Skills sit in the same cells as a project's facts. */
+.about-facts dd {
+  line-height: 1.5;
+}
+
+/* ---- Contact ------------------------------------------------------------
+   Two cells: direct ways to reach me on the left, the form on the right. */
+
+.contact-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+}
+
+.contact-direct,
+.contact-form {
+  padding: clamp(1.75rem, 4vw, 3rem) var(--pad);
+}
+
+.contact-direct .label,
+.contact-form > .label {
+  margin-bottom: 1.25rem;
+}
+
+.contact-mail {
+  display: inline-block;
+  margin-bottom: 1.75rem;
+  font-size: clamp(1.15rem, 0.9rem + 1vw, 1.75rem);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  color: var(--text);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: background-size 0.35s cubic-bezier(.65, 0, .35, 1), color 0.25s ease;
+}
+
+.contact-mail:hover {
+  color: var(--ink);
+  background-size: 100% 1px;
+}
+
+.contact-links {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background-image: linear-gradient(var(--rule-color), var(--rule-color));
+  background-repeat: no-repeat;
+  background-size: 100% var(--rule);
+}
+
+.contact-links a {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.85rem 0;
+  color: var(--text);
+  text-decoration: none;
+  transition: color 0.25s ease;
+}
+
+.cl-name {
+  font-weight: 500;
+}
+
+.cl-url {
+  overflow: hidden;
+  font-family: "Martian Mono", ui-monospace, monospace;
+  font-size: 0.6875rem;
+  color: rgb(22 20 18 / 0.55);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color 0.25s ease;
+}
+
+.contact-links svg {
+  width: 9px;
+  height: 9px;
+  transition: transform 0.3s cubic-bezier(.16, 1, .3, 1);
+}
+
+.contact-links a:hover,
+.contact-links a:hover .cl-url {
+  color: var(--ink);
+}
+
+.contact-links a:hover svg {
+  transform: translate(2px, -2px);
+}
+
+.contact-mail:focus-visible,
+.contact-links a:focus-visible,
+.to-top:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* Fields are ruled rows: a hairline under each, and an ink line that grows
+   across it while the field has focus. */
+.field {
+  position: relative;
+  padding: 0.9rem 0 0.2rem;
+}
+
+.field::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  margin-bottom: -1px;
+  background: var(--ink);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.45s cubic-bezier(.65, 0, .35, 1);
+}
+
+.field:focus-within::after,
+.field.is-invalid::after {
+  transform: none;
+}
+
+.field label {
+  display: block;
+  font-family: "Martian Mono", ui-monospace, monospace;
+  font-size: 0.6875rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgb(22 20 18 / 0.55);
+  transition: color 0.25s ease;
+}
+
+.field:focus-within label,
+.field.is-invalid label {
+  color: var(--ink);
+}
+
+.field-hint {
+  text-transform: none;
+  letter-spacing: 0;
+  color: rgb(22 20 18 / 0.4);
+}
+
+.field input,
+.field textarea {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0.55rem 0 0.7rem;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  outline: none; /* the growing ink line is the focus indicator */
+}
+
+.field textarea {
+  min-height: 7.5rem;
+  resize: vertical;
+}
+
+.field input::placeholder,
+.field textarea::placeholder {
+  color: rgb(22 20 18 / 0.35);
+}
+
+.field-error {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--ink);
+}
+
+.field-error:empty {
+  display: none;
+}
+
+.field-error:not(:empty) {
+  padding-bottom: 0.6rem;
+}
+
+.form-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.5rem;
+  margin-top: 1.75rem;
+}
+
+.send-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 2.5rem;
+  padding: 1rem 1.25rem 1rem 1.4rem;
+  border: 0;
+  background: var(--text);
+  color: var(--paper);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.send-btn svg {
+  width: 11px;
+  height: 11px;
+  transition: transform 0.35s cubic-bezier(.16, 1, .3, 1);
+}
+
+.send-btn:hover {
+  background: var(--ink);
+}
+
+.send-btn:hover svg {
+  transform: translate(3px, -3px);
+}
+
+.send-btn:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.form-status {
+  flex: 1 1 16rem;
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: rgb(22 20 18 / 0.7);
+}
+
+/* End of the page. */
+.site-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem 2rem;
+  padding: 1.5rem var(--pad);
+  font-family: "Martian Mono", ui-monospace, monospace;
+  font-size: 0.6875rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgb(22 20 18 / 0.55);
+}
+
+.site-foot p {
+  margin: 0;
+}
+
+.to-top {
+  color: var(--text);
+  text-decoration: none;
+  transition: color 0.25s ease;
+}
+
+.to-top:hover {
+  color: var(--ink);
+}
+
+@media (max-width: 48rem) {
+  .contact-grid {
+    grid-template-columns: 1fr;
+  }
+
+  /* Stacked: the line between the cells runs across instead of down. */
+  .contact-direct.line-r::before {
+    display: none;
+  }
+
+  .contact-direct.line-r {
+    background-image: linear-gradient(var(--rule-color), var(--rule-color));
+    background-repeat: no-repeat;
+    background-position: 0 100%;
+    background-size: 0 var(--rule);
+    transition: background-size var(--draw);
+  }
+
+  .contact-direct.line-r.is-drawn {
+    background-size: 100% var(--rule);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .field::after {
+    transition: none;
+  }
+}
+
+/* ---- Project rows ---------------------------------------------------------
+   One big row per project, like the menu. Hovering a row floats a picture
+   of it by the cursor; clicking opens the project in a modal. */
+
+.proj-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.proj {
+}
+
+.proj-heading {
+  margin: 0;
+  font: inherit;
+}
+
+.proj-row {
+  display: grid;
+  grid-template-columns: clamp(2.5rem, 6vw, 5rem) minmax(0, 1fr) auto auto 1.5rem;
+  align-items: center;
+  gap: clamp(1rem, 2.5vw, 2.5rem);
+  width: 100%;
+  padding: clamp(1rem, 2.6vh, 1.6rem) var(--pad);
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.proj-num,
+.proj-kind,
+.proj-year {
+  font-family: "Martian Mono", ui-monospace, monospace;
+  font-size: 0.75rem;
+  color: rgb(22 20 18 / 0.5);
+}
+
+.proj-kind {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 0.6875rem;
+}
+
+.proj-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+  font-size: clamp(1.9rem, 4.6vw, 4.25rem);
+  font-weight: 500;
+  letter-spacing: -0.05em;
+  line-height: 1;
+}
+
+/* A small hatched tag next to a name, e.g. Under construction. */
+.proj-badge {
+  padding: 0.45em 0.7em 0.4em;
+  border: var(--rule) solid rgb(194 56 26 / 0.45);
+  background: repeating-linear-gradient(140deg, rgb(194 56 26 / 0.14) 0 1px, transparent 1px 5px);
+  color: var(--ink);
+  font-family: "Martian Mono", ui-monospace, monospace;
+  font-size: 0.625rem;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.proj-name {
+  display: inline-block;
+  transition: color 0.25s ease, transform 0.45s cubic-bezier(.16, 1, .3, 1);
+}
+
+/* A plus that turns a quarter on hover: "open this". */
+.proj-toggle {
+  position: relative;
+  width: 1.1rem;
+  height: 1.1rem;
+  justify-self: end;
+}
+
+.proj-toggle::before,
+.proj-toggle::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: 1.5px;
+  margin-top: -0.75px;
+  background: currentColor;
+  transition: transform 0.4s cubic-bezier(.65, 0, .35, 1);
+}
+
+.proj-toggle::after {
+  transform: rotate(90deg);
+}
+
+.proj-row:hover .proj-toggle,
+.proj-row:focus-visible .proj-toggle {
+  color: var(--ink);
+}
+
+.proj-row:hover .proj-toggle::before {
+  transform: rotate(90deg);
+}
+
+.proj-row:hover .proj-toggle::after {
+  transform: rotate(180deg);
+}
+
+.proj-row:hover .proj-name,
+.proj-row:focus-visible .proj-name {
+  color: var(--ink);
+}
+
+.proj-row:hover .proj-name {
+  transform: translateX(0.12em);
+}
+
+.proj-row:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+}
+
+/* ---- Project modal ------------------------------------------------------
+   A native <dialog> (focus stays inside, Escape closes). Its box is a
+   crossbox: hairlines that run past every corner, drawn in when it opens. */
+
+.proj-detail {
+  display: none;
+}
+
+.proj-modal {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: clamp(1.5rem, 4vw, 3.5rem) clamp(1.25rem, 4vw, 3.5rem);
+  border: 0;
+  background: none;
+  color: var(--text);
+  overflow-y: auto;
+}
+
+.proj-modal[open] {
+  display: grid;
+  place-items: center;
+}
+
+.proj-modal::backdrop {
+  background-color: rgb(255 255 255 / 0.82);
+  background-image: repeating-linear-gradient(140deg, var(--hatch-color) 0 1px, transparent 1px 9px);
+  backdrop-filter: blur(3px);
+}
+
+.proj-modal-box {
+  --overshoot: clamp(0.75rem, 2vw, 1.5rem);
+  display: flex;
+  flex-direction: column;
+  width: min(70rem, 100%);
+  max-height: calc(100vh - 2 * clamp(1.5rem, 4vw, 3.5rem));
+  max-height: calc(100svh - 2 * clamp(1.5rem, 4vw, 3.5rem));
+  background: var(--paper);
+  box-shadow: 0 40px 80px -40px rgb(22 20 18 / 0.3);
+}
+
+.proj-modal-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(1rem, 2.5vw, 2rem);
+  padding: clamp(1rem, 2.4vw, 1.5rem) var(--pad);
+}
+
+.proj-modal-num {
+  color: var(--ink);
+}
+
+.proj-modal-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  margin: 0;
+  font-size: clamp(1.75rem, 4vw, 3.25rem);
+  font-weight: 500;
+  letter-spacing: -0.05em;
+  line-height: 1;
+}
+
+.proj-modal-close {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7em;
+  margin: -0.5em -0.6em;
+  padding: 0.5em 0.6em;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+/* A cross drawn with two bars, like the open menu button. */
+.proj-modal-x {
+  position: relative;
+  width: 18px;
+  height: 18px;
+}
+
+.proj-modal-x::before,
+.proj-modal-x::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  margin-top: -1px;
+  border-radius: 2px;
+  background: currentColor;
+  transform: rotate(45deg);
+  transition: transform 0.35s cubic-bezier(.65, 0, .35, 1);
+}
+
+.proj-modal-x::after {
+  transform: rotate(-45deg);
+}
+
+.proj-modal-close:hover {
+  color: var(--ink);
+}
+
+.proj-modal-close:hover .proj-modal-x::before {
+  transform: rotate(135deg);
+}
+
+.proj-modal-close:hover .proj-modal-x::after {
+  transform: rotate(45deg);
+}
+
+.proj-modal-close:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* The body is one column that scrolls down inside the box: cover picture,
+   lead, facts, links, then the write-up and more screens. */
+.proj-modal-body {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+/* Opening: the box rises in, then its lines draw from the corners. */
+.proj-modal[open] .proj-modal-box {
+  animation: modal-in 0.5s cubic-bezier(.16, 1, .3, 1) both;
+}
+
+.proj-modal[open] .proj-modal-box::before {
+  animation: draw-x 0.8s cubic-bezier(.65, 0, .35, 1) 0.1s both;
+}
+
+.proj-modal[open] .proj-modal-box::after {
+  animation: draw-y 0.8s cubic-bezier(.65, 0, .35, 1) 0.2s both;
+}
+
+.proj-modal[open]::backdrop {
+  animation: fade-in 0.35s ease both;
+}
+
+/* Closing: a quick fade (main.js waits for it before closing). */
+.proj-modal.is-closing .proj-modal-box {
+  animation: modal-out 0.22s ease both;
+}
+
+.proj-modal.is-closing::backdrop {
+  animation: fade-out 0.22s ease both;
+}
+
+@keyframes modal-in {
+  from { opacity: 0; transform: translateY(18px) scale(0.985); }
+}
+
+@keyframes modal-out {
+  to { opacity: 0; transform: translateY(10px); }
+}
+
+@keyframes draw-x {
+  from { transform: scaleX(0); }
+}
+
+@keyframes draw-y {
+  from { transform: scaleY(0); }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+}
+
+@keyframes fade-out {
+  to { opacity: 0; }
+}
+
+html.modal-open {
+  overflow: hidden;
+}
+
+/* ---- Project write-up (inside the modal) -------------------------------- */
+
+.pd-cover {
+  margin: 0;
+  padding: var(--pad);
+}
+
+.pd-cover img,
+.pd-gallery img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  object-position: top;
+  border: var(--rule) solid var(--rule-color);
+}
+
+.pd-lead {
+  margin: 0;
+  padding: clamp(1.5rem, 3vw, 2.5rem) var(--pad);
+  font-size: clamp(1.2rem, 1rem + 0.9vw, 1.75rem);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+
+/* Facts in a row of cells. The lines between cells are drawn by each cell
+   (a left line, and on phones a top line) so they can grow in too. */
+.pd-facts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+}
+
+.pd-facts div {
+  padding: 1rem var(--pad);
+  background-image: linear-gradient(var(--rule-color), var(--rule-color)),
+    linear-gradient(var(--rule-color), var(--rule-color));
+  background-repeat: no-repeat;
+  background-position: 0 0, 0 0;
+  background-size: var(--rule) 0, 0 var(--rule);
+  transition: background-size var(--draw) 0.15s;
+}
+
+.pd-facts.is-drawn div:not(:first-child) {
+  background-size: var(--rule) 100%, 0 var(--rule);
+}
+
+.pd-facts dt,
+.pd-label {
+  font-family: "Martian Mono", ui-monospace, monospace;
+  font-size: 0.6875rem;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgb(22 20 18 / 0.55);
+}
+
+.pd-facts dd {
+  margin: 0.4rem 0 0;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
+.proj-links.pd-links {
+  padding: 1.1rem var(--pad);
+}
+
+/* A section: mono label in a narrow column, text beside it. */
+.pd-section {
+  display: grid;
+  grid-template-columns: minmax(8rem, 13rem) minmax(0, 1fr);
+}
+
+.pd-section:last-child {
+  background-image: none; /* no line under the last section */
+}
+
+.pd-label {
+  margin: 0;
+  padding: 1.6rem var(--pad);
+}
+
+.pd-text {
+  padding: 1.4rem var(--pad) 1.6rem;
+  font-size: clamp(0.95rem, 0.9rem + 0.2vw, 1.0625rem);
+  line-height: 1.6;
+  color: rgb(22 20 18 / 0.82);
+}
+
+.pd-text p,
+.pd-text ul {
+  max-width: 64ch;
+  margin: 0 0 0.9em;
+}
+
+.pd-text > :last-child {
+  margin-bottom: 0;
+}
+
+.pd-text ul {
+  padding: 0;
+  list-style: none;
+}
+
+/* List items marked with a short vermilion bar. 2px tall so it never lands
+   on half a pixel and turns faint on some lines. */
+.pd-text li {
+  position: relative;
+  padding-left: 1.5em;
+  margin-bottom: 0.55em;
+}
+
+.pd-text li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: calc(0.8em - 1px);
+  width: 0.65em;
+  height: 2px;
+  background: var(--ink);
+}
+
+.pd-text code {
+  padding: 0.1em 0.35em;
+  background: rgb(22 20 18 / 0.05);
+  font-family: "Martian Mono", ui-monospace, monospace;
+  font-size: 0.8em;
+}
+
+.pd-gallery {
+  display: grid;
+  gap: 1.75rem;
+}
+
+.pd-gallery figure {
+  margin: 0;
+}
+
+.pd-gallery figcaption {
+  margin-top: 0.6rem;
+  font-size: 0.875rem;
+  color: rgb(22 20 18 / 0.6);
+}
+
+.proj-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.proj-links a {
+  font-family: "Martian Mono", ui-monospace, monospace;
+  font-size: 0.6875rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--text);
+  text-decoration: none;
+  transition: color 0.25s ease;
+}
+
+.proj-links svg {
+  width: 9px;
+  height: 9px;
+  transition: transform 0.3s cubic-bezier(.16, 1, .3, 1);
+}
+
+.proj-links a:hover {
+  color: var(--ink);
+}
+
+.proj-links a:hover svg {
+  transform: translate(2px, -2px);
+}
+
+.proj-links a:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* Hover picture: fixed, follows the cursor (moved by main.js). Only for
+   mouse and trackpad; touch screens see the pictures when a row opens. */
+.proj-preview {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 40;
+  width: clamp(14rem, 24vw, 22rem);
+  aspect-ratio: 16 / 10;
+  pointer-events: none;
+  transform: translate3d(var(--x, -100vw), var(--y, 0), 0);
+}
+
+/* The picture itself pops in and out; its frame does the moving. */
+.proj-preview img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  border: var(--rule) solid var(--rule-color);
+  box-shadow: 0 24px 48px -20px rgb(22 20 18 / 0.35);
+  opacity: 0;
+  transform: scale(0.8) rotate(var(--tilt, 0deg));
+  transition: opacity 0.25s ease, transform 0.45s cubic-bezier(.16, 1, .3, 1);
+}
+
+.proj-preview.is-on img {
+  opacity: 1;
+  transform: scale(1) rotate(var(--tilt, 0deg));
+}
+
+@media (hover: none) {
+  .proj-preview {
+    display: none;
+  }
+}
+
+@media (max-width: 48rem) {
+  .proj-row {
+    grid-template-columns: 2.25rem minmax(0, 1fr) auto 1.1rem;
+  }
+
+  .proj-kind {
+    display: none;
+  }
+
+  .proj-modal-close > span:first-child {
+    display: none;
+  }
+
+  .pd-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* Two by two: a left line on the right-hand cells, a top line on the
+     second row. */
+  .pd-facts.is-drawn div:nth-child(n) {
+    background-size: var(--rule) 0, 0 var(--rule);
+  }
+
+  .pd-facts.is-drawn div:nth-child(2) {
+    background-size: var(--rule) 100%, 0 var(--rule);
+  }
+
+  .pd-facts.is-drawn div:nth-child(3) {
+    background-size: var(--rule) 0, 100% var(--rule);
+  }
+
+  .pd-facts.is-drawn div:nth-child(4) {
+    background-size: var(--rule) 100%, 100% var(--rule);
+  }
+
+  .pd-section {
+    grid-template-columns: 1fr;
+  }
+
+  .pd-label {
+    padding-bottom: 0;
+  }
+
+  .pd-label::before {
+    display: none; /* label sits above the text: no side line */
+  }
+
+  .pd-text {
+    padding-top: 0.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .proj-modal[open] .proj-modal-box,
+  .proj-modal[open] .proj-modal-box::before,
+  .proj-modal[open] .proj-modal-box::after,
+  .proj-modal.is-closing .proj-modal-box {
+    animation: none !important;
+  }
+
+  .proj-name,
+  .proj-toggle::before,
+  .proj-toggle::after {
+    transition: none !important;
+  }
+
+  .proj-preview {
+    display: none;
+  }
+}
+
+/* As the projects panel slides up, the pinned hero behind it sinks back a
+   little and dims. Scroll-driven, where the browser supports it. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    #projects {
+      view-timeline: --panel block;
+    }
+
+    .hero > * {
+      animation: hero-under linear both;
+      animation-timeline: --panel;
+      animation-range: entry 0% entry 100%;
+    }
+  }
+}
+
+@keyframes hero-under {
+  to {
+    opacity: 0.2;
+    transform: scale(0.965);
+  }
+}
+
+/* ---- Menu: full screen -------------------------------------------------
+   Covers the whole screen with the same frame (hatched gutters, page lines);
+   the header stays on top of it so the button can close it. Opening fades
+   it in, draws the row lines from the left page line and lifts the labels;
+   closing just fades it out. */
+
+.menu {
+  position: fixed;
+  inset: 0;
+  z-index: 45; /* above the page, below the header (50) and page lines (60) */
+  background-color: var(--paper);
+  background-image: repeating-linear-gradient(140deg, var(--hatch-color) 0 1px, transparent 1px 9px);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.menu.is-open {
+  opacity: 1;
+  transition-duration: 0.35s;
+}
+
+.menu-sheet {
+  position: absolute;
+  inset: var(--gutter) var(--gutter) 0;
+  display: flex;
+  flex-direction: column;
+  padding-top: var(--header-h); /* the header sits over this strip */
+  overflow-y: auto;
+  background: var(--paper);
+}
+
+.menu-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.menu-list li {
+  position: relative;
+}
+
+/* Each row draws a line under itself, page line to page line. */
+.menu-list li::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  border-bottom: var(--rule) solid var(--rule-color);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0s 0.3s; /* reset only after the fade-out */
+}
+
+.menu-list a {
+  display: grid;
+  grid-template-columns: clamp(2.5rem, 6vw, 5rem) 1fr auto;
+  align-items: center;
+  padding: clamp(0.85rem, 2.4vh, 1.5rem) var(--pad);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.menu-num {
+  font-family: "Martian Mono", ui-monospace, monospace;
+  font-size: 0.75rem;
+  color: rgb(22 20 18 / 0.5);
+}
+
+.menu-list a[aria-current="page"] .menu-num {
+  color: var(--ink);
+}
+
+/* The label sits in a clip so it can rise into view. */
+.menu-text {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+  font-size: clamp(2.25rem, 6.5vw, 5.5rem);
+  font-weight: 500;
+  letter-spacing: -0.05em;
+  line-height: 1;
+}
+
+.menu-text > span {
+  display: inline-block;
+  transform: translateY(110%);
+  transition: transform 0s 0.3s, color 0.25s ease;
+}
+
+.menu-arrow {
+  width: clamp(1rem, 2.2vw, 1.75rem);
+  height: clamp(1rem, 2.2vw, 1.75rem);
+  color: rgb(22 20 18 / 0.35);
+  transition: transform 0.4s cubic-bezier(.16, 1, .3, 1), color 0.25s ease;
+}
+
+.menu-list a:hover .menu-text > span,
+.menu-list a:focus-visible .menu-text > span {
+  color: var(--ink);
+}
+
+.menu-list a:hover .menu-arrow,
+.menu-list a:focus-visible .menu-arrow {
+  color: var(--ink);
+  transform: translate(3px, -3px);
+}
+
+.menu-list a:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+}
+
+/* Open: lines draw and labels rise, one row after another. */
+.menu.is-open .menu-list li::after {
+  transform: none;
+  transition: transform var(--draw);
+}
+
+.menu.is-open .menu-text > span {
+  transform: none;
+  transition: transform 0.8s cubic-bezier(.16, 1, .3, 1), color 0.25s ease;
+}
+
+.menu.is-open li:nth-child(1)::after,
+.menu.is-open li:nth-child(1) .menu-text > span { transition-delay: 0.1s, 0s; }
+.menu.is-open li:nth-child(2)::after,
+.menu.is-open li:nth-child(2) .menu-text > span { transition-delay: 0.18s, 0s; }
+.menu.is-open li:nth-child(3)::after,
+.menu.is-open li:nth-child(3) .menu-text > span { transition-delay: 0.26s, 0s; }
+.menu.is-open li:nth-child(4)::after,
+.menu.is-open li:nth-child(4) .menu-text > span { transition-delay: 0.34s, 0s; }
+
+/* Bottom of the menu: email on the left, socials on the right. */
+.menu-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.25rem 2rem;
+  margin-top: auto;
+  padding: 2rem var(--pad) clamp(1.25rem, 3vw, 2.25rem);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.menu.is-open .menu-foot {
+  opacity: 1;
+  transition: opacity 0.6s ease 0.45s;
+}
+
+.menu-mail {
+  font-size: clamp(1rem, 0.9rem + 0.5vw, 1.375rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: background-size 0.35s cubic-bezier(.65, 0, .35, 1), color 0.25s ease;
+}
+
+.menu-mail:hover {
+  color: var(--ink);
+  background-size: 100% 1px;
+}
+
+.menu-social {
+  display: flex;
+  gap: 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.menu-social a {
+  font-family: "Martian Mono", ui-monospace, monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgb(22 20 18 / 0.65);
+  text-decoration: none;
+  transition: color 0.25s ease;
+}
+
+.menu-social a:hover {
+  color: var(--ink);
+}
+
+.menu-mail:focus-visible,
+.menu-social a:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* While the menu is open the page behind does not scroll. */
+html.menu-open {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-list li::after,
+  .menu-text > span {
+    transform: none;
+  }
+
+  .menu-list li::after,
+  .menu-text > span,
+  .menu-arrow,
+  .menu-mail {
+    transition: none !important;
+  }
+}
+
+/* ---- Lines that draw as they scroll into view ---------------------------
+   .line-b: a line along the bottom, growing left to right.
+   .line-r: a line down the right side, growing top to bottom.
+   draw.js adds .is-drawn when the element comes into view (in the page, or
+   inside the project modal as it scrolls). Without JS, or with reduced
+   motion, the lines are simply there. */
+
+.line-b {
+  background-image: linear-gradient(var(--rule-color), var(--rule-color));
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 0 var(--rule);
+  transition: background-size var(--draw) var(--line-delay, 0s);
+}
+
+.line-b.is-drawn,
+html:not(.js) .line-b {
+  background-size: 100% var(--rule);
+}
+
+/* The side line reaches one line-width past the top and bottom, so it
+   always meets the lines above and below, even on scaled screens where a
+   line can land between pixels. */
+.line-r {
+  position: relative;
+}
+
+.line-r::before {
+  content: "";
+  position: absolute;
+  top: calc(-1 * var(--rule));
+  bottom: calc(-1 * var(--rule));
+  right: 0;
+  width: var(--rule);
+  background: var(--rule-color);
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform var(--draw) var(--line-delay, 0s);
+  pointer-events: none;
+}
+
+.line-r.is-drawn::before,
+html:not(.js) .line-r::before {
+  transform: none;
+}
+
+/* Project rows draw one after another (--i is the row's index). */
+.proj.line-b {
+  --line-delay: calc(var(--i, 0) * 90ms);
+}
+
+/* The projects panel's own top and bottom lines wait until it is in view. */
+.js.is-ready .panel.ruled:not(.is-drawn)::before,
+.js.is-ready .panel.ruled:not(.is-drawn)::after {
+  transform: scaleX(0);
+}
+
+/* Pictures in the modal rise in as they appear. */
+.js .pd-cover img,
+.js .pd-gallery figure {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.7s ease 0.1s, transform 0.8s cubic-bezier(.16, 1, .3, 1) 0.1s;
+}
+
+.pd-cover.is-drawn img,
+.pd-gallery figure.is-drawn {
+  opacity: 1;
+  transform: none;
+}
+
+/* Menu: a line above "Get in touch" draws in after the rows. */
+.menu-foot {
+  background-image: linear-gradient(var(--rule-color), var(--rule-color));
+  background-repeat: no-repeat;
+  background-position: 0 0;
+  background-size: 0 var(--rule);
+  transition: opacity 0.2s ease, background-size 0s 0.3s;
+}
+
+.menu.is-open .menu-foot {
+  background-size: 100% var(--rule);
+  transition: opacity 0.6s ease 0.45s, background-size var(--draw) 0.4s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .line-b,
+  .line-r::before,
+  .pd-facts div,
+  .menu-foot {
+    transition: none !important;
+  }
+
+  .js .line-b { background-size: 100% var(--rule); }
+  .js .line-r::before { transform: none; }
+
+  .js .pd-cover img,
+  .js .pd-gallery figure {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* ---- Lines draw in ------------------------------------------------------
+   After the loader, every line grows from one end to the other, in order:
+   the page's vertical lines top to bottom, the header lines left to right,
+   then the boxes. A box's lines start from the page line they meet (the
+   socials draw right to left). */
+
+:root {
+  --draw: 0.9s cubic-bezier(.65, 0, .35, 1);
+}
+
+.js .sheet::before,
+.js .sheet::after,
+.js .crossbox::after {
+  transform: scaleY(0);
+  transform-origin: top;
+}
+
+.js .ruled::before,
+.js .ruled::after,
+.js .crossbox::before {
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.js .socials.crossbox::before,
+.js .socials li::after {
+  transform: scaleX(0);
+  transform-origin: right;
+}
+
+.js.is-ready .sheet::before,
+.js.is-ready .sheet::after,
+.js.is-ready .ruled::before,
+.js.is-ready .ruled::after,
+.js.is-ready .crossbox::before,
+.js.is-ready .crossbox::after,
+.js.is-ready .socials li::after {
+  transform: none;
+  transition: transform var(--draw);
+}
+
+/* Order: frame, header, name box, intro and socials, row dividers. */
+.js.is-ready .sheet::before,
+.js.is-ready .sheet::after { transition-delay: 0.1s; }
+.js.is-ready .site-header::before { transition-delay: 0.25s; }
+.js.is-ready .site-header::after { transition-delay: 0.4s; }
+.js.is-ready .full-name::before { transition-delay: 0.55s; }
+.js.is-ready .full-name::after { transition-delay: 0.7s; }
+.js.is-ready .intro::before,
+.js.is-ready .socials::before { transition-delay: 0.75s; }
+.js.is-ready .intro::after,
+.js.is-ready .socials::after { transition-delay: 0.9s; }
+.js.is-ready .socials li:nth-child(1)::after { transition-delay: 0.95s; }
+.js.is-ready .socials li:nth-child(2)::after { transition-delay: 1.05s; }
+.js.is-ready .socials li:nth-child(3)::after { transition-delay: 1.15s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .js .sheet::before,
+  .js .sheet::after,
+  .js .ruled::before,
+  .js .ruled::after,
+  .js .crossbox::before,
+  .js .crossbox::after,
+  .js .socials li::after {
+    transform: none;
+    transition: none;
+  }
+
+  body::after,
+  .ink-text {
+    animation: none;
+  }
+
+  .burger span,
+  .header-section-name,
+  .socials a,
+  .socials .arrow,
+  .js.is-ready .full-name .ink-text {
+    transition: none;
+  }
+
+  .js .full-name .ink-text {
+    transform: none;
+  }
+}
